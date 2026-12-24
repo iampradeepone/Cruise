@@ -95,10 +95,18 @@ Map data © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap.
 
 | Asset | Size and format | Notes |
 |---|---|---|
-| **App icon** | 512 × 512 PNG, 32-bit, up to 1 MB | Full square; Play rounds the corners. The brand icon still needs a final decision |
-| **Feature graphic** | 1024 × 500 PNG or JPEG, no transparency | Top of the listing. Yellow `#FFC629` with the kilometre stone and the name works. Keep text large and away from the edges |
-| **Phone screenshots** | 2–8, PNG or JPEG; each side 320–3840 px; **long side at most twice the short side** | Required |
-| **Tablet screenshots** | Optional | Cruise is a phone app; skip |
+| **App icon** | 512 × 512 PNG, 32-bit, up to 1 MB | [`graphics/common/icon-512.png`](graphics/common/icon-512.png). Full square; Play rounds the corners |
+| **Feature graphic** | 1024 × 500 PNG or JPEG, no transparency | [`graphics/common/feature-1024x500.png`](graphics/common/feature-1024x500.png) |
+| **Phone screenshots** | 2–8, PNG or JPEG; each side 320–3840 px; **long side at most twice the short side** | [`graphics/phone/`](graphics/phone/): seven, 1080 × 1920, upload in file order |
+| **7-inch tablet screenshots** | Up to 8; each side 320–3840 px | [`graphics/tablet-7/`](graphics/tablet-7/): four, 1200 × 1920 |
+| **10-inch tablet screenshots** | Up to 8; each side 1080–7680 px | [`graphics/tablet-10/`](graphics/tablet-10/): four, 1600 × 2560 |
+
+> [!NOTE]
+> **How these were made.** Captured from a separate copy of the debug build (`.shots` instead of
+> `.test`) filled with the sample data, never real drives; status bar in Android's demo mode; the
+> tablets are the emulator at 1200 × 1920 and 1600 × 2560, 320 dpi. Each capture sits in a
+> captioned 9 : 16 frame (tablets: their own shape) in Highway yellow, with Barlow Condensed and
+> Overpass. Retake them when a pictured screen changes.
 
 > [!CAUTION]
 > **Screenshot shape.** Most modern phones are taller than Play's 2 : 1 limit — the emulator at
