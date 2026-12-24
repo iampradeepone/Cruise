@@ -1,0 +1,677 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  All of Cruise's words. Rules: short, sentence case, no "please", no exclamation marks.
+  Titles and buttons 1–3 words, buttons start with a verb. Helper text up to 8 words.
+  Errors up to 12 words and say what to do next. Terms: drive, vehicle, place, tag.
+-->
+<resources>
+    <string name="app_name">Cruise</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="add">Add</string>
+    <string name="edit">Edit</string>
+    <string name="open">Open</string>
+    <string name="remove">Remove</string>
+    <string name="undo">Undo</string>
+    <string name="choose">Choose</string>
+    <string name="clear">Clear</string>
+    <string name="share">Share</string>
+    <string name="name">Name</string>
+    <string name="date">Date</string>
+    <string name="tag">Tag</string>
+    <string name="vehicle">Vehicle</string>
+    <string name="all">All</string>
+    <string name="any">Any</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="no_date">No date</string>
+    <string name="see_all">See all</string>
+    <string name="show_all">Show all</string>
+    <string name="open_settings">Open settings</string>
+    <string name="save_to_phone">Save to phone</string>
+    <string name="saved_downloads">Saved to Downloads › Cruise</string>
+    <string name="about">About</string>
+    <string name="about_open_hint">About and licences</string>
+    <string name="about_line">Your drives, on your phone.</string>
+    <string name="app_version">Cruise %1$s</string>
+    <string name="about_version">Version %1$s (build %2$d)</string>
+    <string name="about_tagline">A drive log that stays on your phone.</string>
+    <string name="about_private">Your drives stay here</string>
+    <string name="about_private_text">No account, no ads, nothing uploaded. The internet is used only for map pictures.</string>
+    <string name="about_map">Map data</string>
+    <string name="about_map_text">© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap</string>
+    <string name="notices">Open-source notices</string>
+    <string name="notices_text">Cruise is built with these. Tap one to read its licence.</string>
+    <string name="notice_open">Read the licence</string>
+    <string name="notice_open_site">Open the terms in the browser</string>
+    <string name="month_before">Previous month</string>
+    <string name="month_after">Next month</string>
+    <plurals name="months_unit">
+        <item quantity="one">month</item>
+        <item quantity="other">months</item>
+    </plurals>
+
+    <!-- Tabs -->
+    <string name="tab_drive">Drive</string>
+    <string name="tab_history">History</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_garage">Garage</string>
+    <string name="tab_settings">Settings</string>
+
+    <plurals name="drives">
+        <item quantity="one">%1$d drive</item>
+        <item quantity="other">%1$d drives</item>
+    </plurals>
+    <plurals name="vehicles">
+        <item quantity="one">%1$d vehicle</item>
+        <item quantity="other">%1$d vehicles</item>
+    </plurals>
+    <plurals name="places">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <plurals name="stops">
+        <item quantity="one">%1$d stop</item>
+        <item quantity="other">%1$d stops</item>
+    </plurals>
+
+    <!-- Map -->
+    <string name="map_credit">© OpenStreetMap, OpenMapTiles, OpenFreeMap</string>
+    <string name="map_credit_licence">Open the map data licence</string>
+    <string name="map_offline">Offline: saved map only</string>
+    <string name="map_down">Map service not answering</string>
+    <string name="map_route_label">Map of this drive</string>
+    <string name="map_live_label">Map following your drive</string>
+    <string name="map_here_label">Map of where you are</string>
+    <string name="map_replay_label">Map replaying this drive</string>
+    <string name="route_shape">Shape of the route</string>
+    <string name="speed_chart_label">Speed through the drive, top %1$s %2$s</string>
+    <string name="legend_slow">Slow</string>
+    <string name="legend_fast">Over %1$s %2$s</string>
+
+    <!-- Drive page -->
+    <string name="home_month_none">No drives this month</string>
+    <string name="home_month_more">%1$s %2$s more than last month</string>
+    <string name="home_month_less">%1$s %2$s less than last month</string>
+    <string name="home_parked">Parked</string>
+    <string name="this_week">This week</string>
+    <string name="week_short">Week</string>
+    <string name="last_drive">Last drive</string>
+    <string name="parked_away">%1$s %2$s away</string>
+    <string name="start_short">Start</string>
+    <string name="drive_with">Drive with</string>
+    <string name="drive_with_text">Drives you start are saved to this vehicle.</string>
+    <string name="vehicle_change">Vehicle: %1$s. Change</string>
+    <string name="start_drive">Start drive</string>
+    <string name="continue_drive">Continue drive</string>
+    <string name="empty_drives_title">No drives yet</string>
+    <string name="empty_drives_text">Start a drive before you set off.</string>
+    <string name="gps_off">Location off</string>
+    <string name="gps_finding">Finding GPS</string>
+    <string name="gps_weak">Weak GPS</string>
+    <string name="gps_ready">GPS ready</string>
+    <string name="gps_within">within %1$d m</string>
+    <string name="gps_weak_within">within %1$d m, move to open sky</string>
+
+    <string name="problem_location_off">Location is off</string>
+    <string name="problem_location_off_text">Turn it on to record drives.</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_settings">Open settings</string>
+    <string name="problem_battery">Battery saving is on</string>
+    <string name="problem_saver">Battery Saver stops GPS when locked</string>
+    <string name="problem_saver_text">With the screen off, a drive loses its route and is drawn as a straight line. Turn Battery Saver off while you drive.</string>
+    <string name="problem_battery_text">Android may stop a drive when the screen is off.</string>
+    <string name="problem_notifications">Notifications are off</string>
+    <string name="problem_notifications_text">You won\'t see recording or reminders.</string>
+    <string name="cutoff_title">Last drive was cut off</string>
+    <string name="cutoff_text">%1$s %2$s from %3$s. Saved up to where it stopped.</string>
+    <string name="cutoff_save">Got it</string>
+
+    <!-- Live -->
+    <string name="live_recording">Recording</string>
+    <string name="live_paused">Paused</string>
+    <string name="live_paused_text">Distance is not counted</string>
+    <string name="live_auto_paused">Stopped</string>
+    <string name="live_auto_paused_text">Resumes when you move</string>
+    <string name="live_gps_lost">GPS lost</string>
+    <string name="live_gps_lost_detail">Still recording, waiting for signal</string>
+    <string name="live_heading_up">Map turns with you</string>
+    <string name="live_north_up">North up</string>
+    <string name="live_recentre">Re-centre</string>
+    <string name="live_speed_spoken">%1$s %2$s</string>
+    <string name="live_pause">Pause</string>
+    <string name="live_saver_detail">Turn off Battery Saver</string>
+    <string name="live_hold_pause">Hold to pause</string>
+    <string name="live_resume">Resume</string>
+    <string name="live_finish">Hold to finish</string>
+    <string name="live_keep_holding">Keep holding</string>
+    <string name="stat_time">Time</string>
+    <string name="stat_total">Total time</string>
+    <string name="stat_moving">Moving</string>
+    <string name="stat_average">Average</string>
+    <string name="stat_top">Top speed</string>
+    <string name="stat_distance">Distance</string>
+    <string name="live_avg_top">Average %1$s · Top %2$s %3$s</string>
+    <string name="drive_too_short">Too short to save</string>
+
+    <!-- Summary -->
+    <string name="summary_title">Drive saved</string>
+    <string name="summary_see">See drive</string>
+    <string name="summary_keep_recording">Keep recording</string>
+
+    <!-- History -->
+    <string name="report_open">Make a report</string>
+    <string name="empty_history_text">Your drives will appear here.</string>
+    <string name="empty_history_action">Go to Drive</string>
+    <string name="history_month_none">No drives this month.</string>
+    <string name="history_whole_month">Whole month</string>
+    <string name="history_day_spoken">%1$s %2$s</string>
+    <string name="history_less">Less</string>
+    <string name="history_more">More</string>
+    <string name="empty_tag_title">No drives with this tag</string>
+    <string name="empty_tag_text">Pick another tag or show all.</string>
+
+    <!-- Drive -->
+    <string name="rename">Rename</string>
+    <string name="rename_title">Rename drive</string>
+    <string name="replay">Replay drive</string>
+    <string name="export">Export drive</string>
+    <string name="delete_drive">Delete drive</string>
+    <string name="drive_deleted">Drive deleted</string>
+    <string name="along_the_way">Along the way</string>
+    <string name="stopped_for">Stopped %1$s</string>
+    <string name="stopped">Stopped for %1$s</string>
+    <string name="set_off">Set off</string>
+    <string name="arrived">Arrived</string>
+    <string name="left_place">Left %1$s</string>
+    <string name="arrived_place">Arrived at %1$s</string>
+    <string name="fuel_cost">Fuel cost</string>
+    <string name="fuel_used">Fuel used</string>
+    <string name="fuel_estimate">Estimated from the average mileage of %1$s, not measured on this drive.</string>
+    <string name="tag_new">New tag</string>
+    <string name="tag_new_short">New</string>
+    <string name="tag_this_month">%1$s %2$s this month</string>
+    <string name="tag_report_hint">Report can list just these</string>
+    <plurals name="tag_drives">
+        <item quantity="one">%d drive</item>
+        <item quantity="other">%d drives</item>
+    </plurals>
+    <string name="name_clear">Clear the name</string>
+    <string name="rename_usual_note">%1$s is the name Cruise gives it. Tap it to go back.</string>
+    <string name="place_reach_named">Drives that start or end within %1$d m are called %2$s</string>
+    <string name="place_name_this">Name this place</string>
+
+    <!-- Export -->
+    <string name="export_title">Export drive</string>
+    <string name="export_picture">Picture</string>
+    <string name="export_picture_for">For posting</string>
+    <string name="export_making">Making the files…</string>
+    <string name="export_gpx_short">GPX</string>
+    <string name="export_gpx_for">Map and fitness apps</string>
+    <string name="export_csv_short">CSV</string>
+    <string name="export_csv_for">Tables</string>
+    <plurals name="export_more_lines">
+        <item quantity="one">and %1$d more line</item>
+        <item quantity="other">and %1$d more lines</item>
+    </plurals>
+    <string name="export_privacy_title">Shows where you were</string>
+    <string name="export_privacy">The route shows exactly where you started and ended. Check who you send it to.</string>
+    <string name="export_choose">Choose at least one.</string>
+    <string name="export_failed">Export didn\'t finish. %1$s</string>
+    <string name="problem_no_app">No app here can open this. Install one, then try again.</string>
+    <string name="problem_storage_full">Phone storage is full. Free some space and try again.</string>
+    <string name="problem_file">The file couldn\'t be written. Try again.</string>
+    <string name="problem_no_maps">No maps app installed. Install one to see it.</string>
+
+    <!-- Replay -->
+    <string name="replay_play">Play</string>
+    <string name="replay_again">Replay</string>
+    <string name="replay_point">Point in the drive</string>
+    <string name="replay_in">%1$s in</string>
+    <string name="replay_top">top %1$s</string>
+    <string name="detail_scrub_hint">Slide along the chart to find a moment</string>
+    <string name="detail_scrub_at">%1$s · %2$s %3$s</string>
+
+    <!-- Report -->
+    <string name="report_title">Drive report</string>
+    <string name="span_month">This month</string>
+    <string name="span_last_month">Last month</string>
+    <string name="span_year">This year</string>
+    <string name="span_all">All</string>
+    <string name="report_rate">Rate per %1$s</string>
+    <string name="report_rate_note">Only if you\'re claiming</string>
+    <string name="report_claim_at">Claim at %1$s per %2$s</string>
+    <plurals name="report_drives">
+        <item quantity="one">%d drive</item>
+        <item quantity="other">%d drives</item>
+    </plurals>
+    <string name="report_no_tag">No tag</string>
+    <string name="report_rate_box">Rate</string>
+    <string name="report_rate_none">None</string>
+    <string name="report_in_pdf">In the PDF</string>
+    <string name="report_part_map">Map of every drive</string>
+    <string name="report_part_map_note">Drawn from GPS, without map tiles</string>
+    <string name="report_part_days">Distance by day</string>
+    <string name="report_part_days_note">By month for a longer period</string>
+    <string name="report_part_fuel">Fuel and odometer</string>
+    <string name="report_part_fuel_note">Fill-ups in these days, and odometer readings</string>
+    <string name="report_part_sign">Lines to sign</string>
+    <string name="report_part_sign_note">For a claim that needs signing</string>
+    <string name="report_drives_title">Drives in the report</string>
+    <plurals name="report_drives_count">
+        <item quantity="one">%1$d of %2$d ticked</item>
+        <item quantity="other">%1$d of %2$d ticked</item>
+    </plurals>
+    <string name="report_select_all">Select all</string>
+    <string name="report_clear_all">Clear all</string>
+    <string name="report_share">Share PDF</string>
+    <string name="report_empty_title">No drives here</string>
+    <string name="report_empty_text">Pick another period, tag or vehicle.</string>
+
+    <!-- Stats -->
+    <string name="stats_when">When you drive</string>
+    <string name="stats_busiest">Most often %1$s, %2$s</string>
+    <string name="stats_what_for">What for</string>
+    <string name="stats_which_vehicle">In which vehicle</string>
+    <string name="stats_no_tag">No tag</string>
+    <string name="stats_no_vehicle">No vehicle</string>
+    <string name="stats_other">Other</string>
+    <string name="stats_longest_top">Longest %1$s %2$s · top %3$s %4$s</string>
+    <string name="stats_more">%1$s %2$s more than %3$s</string>
+    <string name="stats_less">%1$s %2$s less than %3$s</string>
+    <string name="stats_last_week">last week</string>
+    <string name="stats_last_month">last month</string>
+    <string name="stats_last_year">last year</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+    <string name="empty_period">No drives in this period</string>
+    <string name="empty_stats_title">No stats yet</string>
+    <string name="empty_stats_text">They appear after your first drive.</string>
+    <string name="roads_title">Roads driven</string>
+    <string name="roads_detail">Every road on one map</string>
+    <string name="roads_different">Different roads</string>
+    <string name="roads_drawing">Drawing</string>
+    <string name="roads_new_month">New this month</string>
+    <string name="roads_new_title">New roads each month</string>
+    <string name="roads_most">Your most driven stretch</string>
+    <string name="roads_most_near">%1$s near %2$s \u2009·\u2009 driven %3$s times</string>
+    <string name="roads_most_line">%1$s \u2009·\u2009 driven %2$s times</string>
+    <string name="roads_most_near_once">%1$s near %2$s \u2009·\u2009 driven once</string>
+    <string name="roads_most_line_once">%1$s \u2009·\u2009 driven once</string>
+    <plurals name="roads_legend">
+        <item quantity="one">Colour shows how often, from %1$d to over %2$d drive</item>
+        <item quantity="other">Colour shows how often, from %1$d to over %2$d drives</item>
+    </plurals>
+    <string name="roads_map_label">Every road you have driven</string>
+    <string name="roads_empty_title">No roads in this period</string>
+    <string name="roads_empty_text">Pick a longer period.</string>
+
+    <!-- Garage -->
+    <string name="empty_garage_title">No vehicles yet</string>
+    <string name="empty_garage_text">Track mileage, reminders and parking.</string>
+    <string name="vehicle_add">Add vehicle</string>
+    <string name="vehicle_add_button">Add vehicle</string>
+    <string name="vehicle_edit">Edit %1$s</string>
+    <string name="vehicle_edit_title">Edit vehicle</string>
+    <string name="vehicle_kind">%1$s %2$s</string>
+    <string name="vehicle_use">Use for drives</string>
+    <string name="vehicle_name_hint">Such as Family car</string>
+    <string name="vehicle_remove">Remove vehicle</string>
+    <string name="vehicle_remove_title">Remove %1$s?</string>
+    <string name="vehicle_remove_text">Its fill-ups and reminders are deleted for good. Drives stay.</string>
+    <plurals name="vehicle_first_drives">
+        <item quantity="one">Your %1$d drive so far will count for it.</item>
+        <item quantity="other">Your %1$d drives so far will count for it.</item>
+    </plurals>
+    <string name="kind_car">Car</string>
+    <string name="kind_bike">Bike</string>
+    <string name="kind_scooter">Scooter</string>
+    <string name="fuel_petrol">Petrol</string>
+    <string name="fuel_diesel">Diesel</string>
+    <string name="fuel_cng">CNG</string>
+    <string name="fuel_electric">Electric</string>
+    <string name="odometer">Odometer</string>
+    <string name="odometer_now">Odometer now</string>
+    <string name="odometer_hint">From the dashboard. Drives add to it.</string>
+
+    <string name="parked_title">Parked here</string>
+    <string name="parked_show">Open in maps</string>
+    <string name="parked_forget">Forget</string>
+    <string name="parked_map_label">Map of where you parked</string>
+    <string name="parked_map_pin">%1$s, parked</string>
+
+    <string name="mileage">Mileage</string>
+    <string name="fuel_none">Add two full fill-ups to see mileage.</string>
+    <string name="fuel_none_charge">Add two full charges to see mileage.</string>
+    <string name="fuel_one">One more full fill-up shows mileage.</string>
+    <string name="fuel_one_charge">One more full charge shows mileage.</string>
+    <string name="fill_add">Add fill-up</string>
+    <string name="fill_edit">Edit fill-up</string>
+    <string name="fill_delete">Delete fill-up</string>
+    <string name="fill_deleted">Fill-up deleted</string>
+    <string name="charge_add">Add charge</string>
+    <string name="charge_edit">Edit charge</string>
+    <string name="charge_delete">Delete charge</string>
+    <string name="charge_deleted">Charge deleted</string>
+    <string name="fills">Fill-ups</string>
+    <string name="charges">Charges</string>
+    <string name="fills_empty_title">No fill-ups yet</string>
+    <string name="fills_empty_text">Add one each time you fill up.</string>
+    <string name="fill_line">%1$s \u2009·\u2009 %2$s\u00A0%3$s</string>
+    <string name="fill_at">%1$s \u2009·\u2009 %2$s</string>
+    <string name="fill_part">Part fill</string>
+    <string name="fills_mileage">Average mileage</string>
+    <string name="fills_per">Per %1$s</string>
+    <string name="fills_spent">Spent</string>
+    <string name="fills_fuel">Fuel</string>
+    <string name="fills_energy">Energy</string>
+    <string name="fills_driven">Driven</string>
+    <string name="fills_since">Since %1$s \u2009·\u2009 %2$s</string>
+    <string name="fills_row_driven">over %1$s</string>
+    <string name="fills_row_part">%1$s driven</string>
+    <string name="fills_first">First fill</string>
+    <string name="fill_amount">Amount</string>
+    <string name="fill_paid">Paid</string>
+    <string name="fill_price">%1$s per %2$s</string>
+    <string name="fill_full">Filled to the top</string>
+    <string name="fill_part_charge">Part charge</string>
+    <string name="fill_litres">Litres</string>
+    <string name="fill_kilos">Kilograms</string>
+    <string name="fill_energy">Energy</string>
+    <string name="fill_tank_works_out">%1$s %2$s this tank</string>
+    <string name="form_today">Today</string>
+    <string name="form_now">Now %1$s</string>
+    <string name="form_yesterday">Yesterday</string>
+    <string name="form_pick_day">Pick a date</string>
+    <plurals name="form_in_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <plurals name="form_in_months">
+        <item quantity="one">in %1$d month</item>
+        <item quantity="other">in %1$d months</item>
+    </plurals>
+    <plurals name="form_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="vehicle_runs_on">Runs on</string>
+    <string name="reminder_once">Once</string>
+    <string name="reminder_half_year">Every 6 months</string>
+    <string name="reminder_yearly">Every year</string>
+    <string name="reminder_custom">Custom</string>
+    <string name="fill_full_detail">Mileage is worked out between full tanks</string>
+    <string name="fill_full_charge">Charged to full</string>
+    <string name="fill_full_charge_detail">Mileage is worked out between full charges</string>
+    <string name="fill_odometer_hint">About %1$s, from your drives</string>
+
+    <string name="reminders">Reminders</string>
+    <string name="garage_in_use">in use</string>
+    <string name="garage_mileage_up">▲ %1$s better</string>
+    <string name="garage_mileage_down">▼ %1$s lower</string>
+    <string name="garage_fuel_month">Fuel this month</string>
+    <string name="garage_charge_month">Charging this month</string>
+    <string name="garage_fuel_none_month">None yet this month</string>
+    <string name="garage_per_km">%1$s a %2$s</string>
+    <string name="garage_parked">Parked</string>
+    <string name="parked_forget_label">Forget where it is parked</string>
+    <string name="garage_overdue">Overdue</string>
+    <string name="garage_next_up">Next up</string>
+    <plurals name="garage_more_due">
+        <item quantity="one">And %d more overdue</item>
+        <item quantity="other">And %d more overdue</item>
+    </plurals>
+    <string name="garage_mark_done">Mark done</string>
+    <plurals name="fills_count">
+        <item quantity="one">%d fill-up</item>
+        <item quantity="other">%d fill-ups</item>
+    </plurals>
+    <plurals name="charges_count">
+        <item quantity="one">%d charge</item>
+        <item quantity="other">%d charges</item>
+    </plurals>
+    <string name="road_clear">Nothing due ahead</string>
+    <string name="reminders_empty">Service, insurance, PUC or FASTag.</string>
+    <string name="reminders_empty_two_wheeler">Service, insurance or PUC.</string>
+    <string name="reminder_add">Add reminder</string>
+    <string name="reminder_edit">Edit reminder</string>
+    <string name="reminder_delete">Delete reminder</string>
+    <string name="reminder_deleted">Reminder deleted</string>
+    <string name="reminder_soon">Due soon</string>
+    <string name="reminder_mark_done">Mark %1$s done</string>
+    <string name="reminder_done_title">%1$s done?</string>
+    <string name="reminder_done_once">It will be removed.</string>
+    <string name="reminder_done_next">Next one is due %1$s.</string>
+    <string name="reminder_pick">Pick one to start.</string>
+    <string name="reminder_manual_title">Use your owner\'s manual</string>
+    <string name="reminder_manual">These are common starting points. Your owner\'s manual gives the right interval for your vehicle.</string>
+    <string name="reminder_paper">Set the date printed on the paper.</string>
+    <string name="reminder_fastag_title">Balance not read</string>
+    <string name="reminder_fastag">Cruise can\'t read your FASTag balance. This reminds you to check and recharge it.</string>
+    <string name="reminder_due_on">Due on</string>
+    <string name="reminder_due_at">Or at odometer</string>
+    <string name="reminder_repeat">Repeat</string>
+    <string name="reminder_every">Every</string>
+    <string name="reminder_or_every">Or every</string>
+    <string name="usual_service">Service</string>
+    <string name="usual_oil">Engine oil</string>
+    <string name="usual_tyres">Tyres</string>
+    <string name="usual_insurance">Insurance</string>
+    <string name="usual_puc">PUC</string>
+    <string name="usual_fastag">FASTag</string>
+    <string name="usual_other">Other</string>
+
+    <!-- Field errors -->
+    <string name="error_name">Enter a name.</string>
+    <string name="error_number">Enter a number, such as 120.</string>
+    <string name="error_odometer">Enter the odometer reading.</string>
+    <string name="error_odometer_fill">A fill-up already reads %1$s. Enter that or more.</string>
+    <string name="error_amount">Enter how many %1$s.</string>
+    <string name="error_paid">Enter what you paid.</string>
+    <string name="error_future">Pick today or earlier.</string>
+    <string name="error_months">Enter up to 240 months.</string>
+    <string name="error_when">Set a date or an odometer reading.</string>
+    <string name="error_place_taken">%1$s is already saved. Pick another name.</string>
+
+    <!-- Places -->
+    <string name="places_title">Places</string>
+    <string name="places_detail">Names drives like Home to Office</string>
+    <string name="places_about">Drives between places name themselves. Names you set stay.</string>
+    <string name="places_no_visits">No drives end here yet</string>
+    <string name="places_where">Where your drives end</string>
+    <plurals name="places_share">
+        <item quantity="one">%1$d of %2$d drive</item>
+        <item quantity="other">%1$d of %2$d drives</item>
+    </plurals>
+    <string name="places_map_label">Map of your places</string>
+    <plurals name="places_named">
+        <item quantity="one">%d named</item>
+        <item quantity="other">%d named</item>
+    </plurals>
+    <string name="places_last">Last drive here: %1$s</string>
+    <string name="places_often">You often stop here</string>
+    <plurals name="places_often_line">
+        <item quantity="one">%1$d drive, last on %2$s</item>
+        <item quantity="other">%1$d drives, last on %2$s</item>
+    </plurals>
+    <string name="places_empty_title">No places yet</string>
+    <string name="places_empty_text">Open a drive and name where it ended.</string>
+    <string name="place_edit">Edit place</string>
+    <string name="delete">Delete</string>
+    <string name="place_deleted">Place deleted</string>
+    <string name="place_map_label">Map of this place</string>
+    <string name="place_reach">Covers about %1$d m around this point</string>
+    <string name="place_home">Home</string>
+    <string name="place_office">Office</string>
+    <string name="place_parents">Parents</string>
+    <string name="place_school">School</string>
+    <string name="place_gym">Gym</string>
+
+    <!-- Settings -->
+    <string name="settings_screen_on">Keep screen on</string>
+    <string name="settings_sound">Sound on start</string>
+    <string name="settings_auto_pause">Pause on long stops</string>
+    <string name="settings_auto_pause_detail">After 5 minutes still. Resumes when you move.</string>
+    <string name="settings_north_up">North up</string>
+    <string name="settings_north_up_detail">Otherwise the map turns with you</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_map">Street map</string>
+    <string name="settings_map_detail">Downloads map tiles from OpenFreeMap</string>
+    <string name="settings_map_down">OpenFreeMap isn\'t answering. Your routes still show.</string>
+    <string name="settings_group_map">The map</string>
+    <string name="settings_group_drive">The drive</string>
+    <string name="settings_group_look">Numbers and look</string>
+    <string name="settings_reads_as">Reads as</string>
+    <string name="settings_money">Money</string>
+    <string name="settings_map_off">Map off</string>
+    <string name="settings_turns">Turns with you</string>
+    <string name="export_all_short">Export all</string>
+    <string name="settings_data">Your data</string>
+    <string name="data_private_title">Only on this phone</string>
+    <string name="data_private_text">Backups go to a folder you pick, locked with your password. Copy them anywhere; only your password opens them.</string>
+    <string name="export_all_detail">One table for a spreadsheet</string>
+    <string name="export_all_none">No drives to export yet.</string>
+    <string name="backup">Back up</string>
+    <string name="backup_detail">Drives, vehicles and places, locked with your password</string>
+    <string name="backup_tile_last">Last: %1$s</string>
+    <string name="backup_tile_set_up">Not set up</string>
+    <string name="backup_nightly_badge">Nightly</string>
+    <string name="backup_protected">Protected</string>
+    <string name="backup_not_set_up">Not set up</string>
+    <string name="backup_nightly">Nightly backup</string>
+    <string name="backup_nightly_detail">Around 2 AM, while charging. The newest 3 that pass a check are kept.</string>
+    <string name="backup_nightly_needs">Choose a folder and set a password first.</string>
+    <string name="backup_saved_to">Saved to</string>
+    <string name="backup_no_folder">No folder yet</string>
+    <string name="backup_folder_refused">That folder can\'t be used. Pick another one.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_set">Set. Needed to restore on any phone.</string>
+    <string name="backup_password_none">Not set. Every backup is locked with it.</string>
+    <string name="backup_kept">Kept backups</string>
+    <string name="backup_kept_count">%1$d of %2$d</string>
+    <string name="backup_kept_none">None yet. Back up now, or turn on nightly backups.</string>
+    <string name="backup_checked">Checked</string>
+    <string name="backup_last_failed">The last backup didn\'t finish. %1$s</string>
+    <string name="backup_choose_folder">Choose a folder</string>
+    <string name="backup_set_password">Set a password</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_night_failed">Last night\'s backup didn\'t finish</string>
+    <string name="channel_backups">Backups</string>
+    <string name="change">Change</string>
+    <string name="set">Set</string>
+    <string name="password_title">Backup password</string>
+    <string name="password_text">Every backup is locked with it, so a copy on a card, a computer or a cloud folder is unreadable without it.</string>
+    <string name="password_again">Type it again</string>
+    <plurals name="password_short">
+        <item quantity="one">Use at least %1$d character.</item>
+        <item quantity="other">Use at least %1$d characters.</item>
+    </plurals>
+    <string name="password_differs">The two don\'t match.</string>
+    <string name="password_warning_title">Nobody can reset it, not even Cruise.</string>
+    <string name="password_warning">Forget it and your backups can\'t be opened. Write it down somewhere safe.</string>
+    <string name="password_warning_change">New backups use the new password. Backups made before still need the old one, so keep it until they are replaced.</string>
+    <string name="password_noted">I\'ve written it down</string>
+    <string name="password_save">Save password</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
+    <string name="password_too_short">Too short</string>
+    <string name="password_weak">Weak: add more letters or words</string>
+    <string name="password_fair">Fair</string>
+    <string name="password_good">Good</string>
+    <string name="password_strong">Strong</string>
+    <plurals name="backup_done">
+        <item quantity="one">Backed up %1$d drive</item>
+        <item quantity="other">Backed up %1$d drives</item>
+    </plurals>
+    <string name="backup_failed">Backup didn\'t finish. %1$s</string>
+    <string name="restore">Restore</string>
+    <string name="restore_detail">From a .cruise backup. Adds, never deletes.</string>
+    <string name="restore_text">Adds the drives, vehicles, places and fill-ups from a backup. Nothing already here is changed or deleted.</string>
+    <string name="restore_in_folder">In your backup folder</string>
+    <string name="restore_pick">Pick another file</string>
+    <string name="restore_opens">What Restore opens</string>
+    <string name="restore_opens_cruise_title">A Cruise backup</string>
+    <string name="restore_opens_cruise">Made by Back up or nightly. Asks for its password.</string>
+    <string name="restore_opens_not">Not GPX, CSV, PDF or older .zip backups: exports are for sharing, not restoring.</string>
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_unlock">Unlock and restore</string>
+    <string name="restore_locked">Cruise backup, locked</string>
+    <string name="restore_cant_title">Can\'t restore this file</string>
+    <string name="restore_password_note">The one set when the backup was made.</string>
+    <string name="restore_wrong_password">That password doesn\'t open this backup.</string>
+    <string name="restore_skips">Drives you already have are skipped, so restoring twice adds nothing twice.</string>
+    <string name="count_drives">drives</string>
+    <string name="count_vehicles">vehicles</string>
+    <string name="count_places">places</string>
+    <string name="restore_added">Added %1$s</string>
+    <string name="restore_nothing_new">Nothing new in that backup</string>
+    <string name="restore_not_cruise">That isn\'t a .cruise backup. Pick a file made by Back up.</string>
+    <string name="restore_newer">This backup is from a newer Cruise. Update the app first.</string>
+    <string name="restore_damaged">This backup is damaged. Try another copy.</string>
+    <string name="restore_incomplete">This backup is incomplete. Try another copy.</string>
+    <string name="settings_ready">Ready to drive</string>
+    <string name="settings_not_ready">Not ready to drive</string>
+    <string name="settings_ready_text">Cruise can follow every drive, even with the screen off.</string>
+    <string name="ready_gps_off">Location is off on this phone.</string>
+    <string name="ready_saver">Battery Saver stops GPS when the screen is off.</string>
+    <string name="access_alerts">Alerts</string>
+    <string name="access_saver">Saver on</string>
+    <string name="access_location">Location</string>
+    <string name="access_precise">Precise</string>
+    <string name="access_approximate">Approximate</string>
+    <string name="access_location_fix">Drives need precise location. Change it in settings.</string>
+    <string name="access_battery">Battery</string>
+    <string name="access_unrestricted">Unrestricted</string>
+    <string name="access_restricted">Restricted</string>
+    <string name="access_notifications">Notifications</string>
+
+    <!-- Setup -->
+    <string name="problem_location_denied_text">Cruise can\'t record without it. Turn it on in settings.</string>
+    <string name="problem_approximate_text">Drives need precise location. Turn on Precise in settings.</string>
+    <string name="setup_battery_title">Run with the screen off</string>
+    <string name="setup_battery_now">Keeps long drives from being cut short. Tap Allow on the next screen.</string>
+    <string name="setup_battery_done">Allowed</string>
+    <string name="setup_ready_title">Get ready to drive</string>
+    <string name="setup_ready_text">Three switches, once. Your drives stay on this phone: no account, nothing uploaded.</string>
+    <plurals name="setup_count">
+        <item quantity="one">%1$d of %2$d ready</item>
+        <item quantity="other">%1$d of %2$d ready</item>
+    </plurals>
+    <string name="setup_location_title">Location</string>
+    <string name="setup_location_now">Draws your route while you drive. Choose Precise.</string>
+    <string name="setup_location_done">Allowed, precise</string>
+    <string name="setup_location_allow">Allow location</string>
+    <string name="setup_notify_now">So you can see and stop recording from the lock screen</string>
+    <string name="setup_notify_refused">Not allowed. Turn it on in settings, or skip: drives still record.</string>
+    <string name="setup_notify_skipped">Skipped. Drives still record.</string>
+    <string name="setup_notify_done">Allowed</string>
+    <string name="setup_notify_allow">Allow notifications</string>
+    <string name="setup_all_set">All set</string>
+    <string name="setup_start">Start using Cruise</string>
+    <string name="setup_battery_2">On Samsung, also add Cruise to Never auto sleeping apps in Battery settings</string>
+    <string name="setup_battery_3">On Xiaomi, Oppo or Vivo, also turn on Autostart</string>
+    <string name="setup_battery_allow">Allow in background</string>
+    <string name="setup_later">Skip for now</string>
+
+    <!-- Notifications -->
+    <string name="channel_recording">Recording</string>
+    <string name="channel_recording_detail">Shown while a drive is recording</string>
+    <string name="channel_reminders">Vehicle reminders</string>
+    <string name="notify_recording">Recording your drive</string>
+    <string name="notify_paused_text">Paused · distance isn’t counted</string>
+    <string name="notify_from">From %1$s</string>
+    <string name="notify_avg">avg %1$s %2$s</string>
+    <string name="notify_finish">Finish</string>
+    <string name="notify_finish_sure">Tap again to finish</string>
+    <string name="notify_reminder">%1$s: %2$s</string>
+</resources>

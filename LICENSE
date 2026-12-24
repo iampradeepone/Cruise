@@ -1,0 +1,22 @@
+Copyright (c) 2026 The Cruise authors. All rights reserved.
+
+This source code, its artwork and its documentation are not open source.
+They are shared for viewing only. No permission is granted to copy,
+modify, publish, distribute, sublicense or sell them, in whole or in
+part, or to build apps from them, without prior written permission from
+the copyright holders.
+
+Parts of this repository and of the app come from others and stay under
+their own licences, which this notice does not change:
+
+  - The fonts Overpass and Barlow Condensed, under the SIL Open Font
+    License 1.1 (see licenses/).
+  - The libraries the app uses, such as Jetpack Compose and MapLibre,
+    under the licences listed in app/src/main/assets/licenses/ and
+    shown in the app under Settings > About and licences.
+  - Map data (c) OpenStreetMap contributors, OpenMapTiles and
+    OpenFreeMap, used under their terms.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.

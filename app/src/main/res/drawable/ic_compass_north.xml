@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- North up: a needle with N at the top. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M3,12a9,9 0 1 0 18,0a9,9 0 1 0 -18,0" android:strokeColor="#FF000000" android:strokeWidth="2" />
+    <path android:pathData="M12,5.5L14.5,12H9.5Z" android:fillColor="#FF000000" />
+    <path android:pathData="M12,18.5L14.5,12H9.5Z" android:strokeColor="#FF000000" android:strokeWidth="1.5" android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A step-through scooter from the side, facing right like stage_bike: small wheels, a rounded
+     body over the back wheel, a flat floor and a front shield up to the handlebar. No brand marks. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="150dp"
+    android:viewportWidth="320"
+    android:viewportHeight="150">
+    <!-- Exhaust, behind the back wheel -->
+    <path
+        android:pathData="M60,128L120,122V130L64,136z"
+        android:fillColor="#FF8B989F" />
+    <!-- Wheels -->
+    <path
+        android:pathData="M64,122a24,24 0 1 0 48,0a24,24 0 1 0 -48,0z"
+        android:fillColor="#FF1B2125" />
+    <path
+        android:pathData="M72,122a16,16 0 1 0 32,0a16,16 0 1 0 -32,0z"
+        android:fillColor="#FF39434A" />
+    <path
+        android:pathData="M83,122a5,5 0 1 0 10,0a5,5 0 1 0 -10,0z"
+        android:fillColor="#FF8B989F" />
+    <path
+        android:pathData="M226,122a24,24 0 1 0 48,0a24,24 0 1 0 -48,0z"
+        android:fillColor="#FF1B2125" />
+    <path
+        android:pathData="M234,122a16,16 0 1 0 32,0a16,16 0 1 0 -32,0z"
+        android:fillColor="#FF39434A" />
+    <path
+        android:pathData="M245,122a5,5 0 1 0 10,0a5,5 0 1 0 -10,0z"
+        android:fillColor="#FF8B989F" />
+    <!-- Fork, from the handlebar to the front wheel -->
+    <path
+        android:pathData="M226,52L250,122"
+        android:strokeColor="#FF8B989F"
+        android:strokeWidth="7"
+        android:strokeLineCap="round" />
+    <!-- Body over the back wheel -->
+    <path
+        android:pathData="M40,98C38,80 50,68 72,66L150,62C166,63 174,76 170,90C166,100 160,106 150,110L146,116H118C112,100 100,92 88,92C74,92 64,100 60,112H50C44,112 40,106 40,98z"
+        android:fillColor="#FF5B6871" />
+    <!-- Seat -->
+    <path
+        android:pathData="M56,62C62,50 140,46 156,56L154,64L60,68z"
+        android:fillColor="#FF2E373D" />
+    <!-- Floor -->
+    <path
+        android:pathData="M150,104H210L216,116H150z"
+        android:fillColor="#FF2E373D" />
+    <!-- Front shield and front mudguard -->
+    <path
+        android:pathData="M200,116C206,96 212,70 214,44L236,42C238,64 242,82 250,94C238,94 228,102 224,112L218,116z"
+        android:fillColor="#FF5B6871" />
+    <path
+        android:pathData="M224,112C230,96 268,94 278,110L272,112C264,102 236,102 230,114z"
+        android:fillColor="#FF2E373D" />
+    <!-- Headlight and handlebar -->
+    <path
+        android:pathData="M236,48H246L244,60H236z"
+        android:fillColor="#FF8B989F" />
+    <path
+        android:pathData="M206,38L240,36"
+        android:strokeColor="#FF8B989F"
+        android:strokeWidth="7"
+        android:strokeLineCap="round" />
+    <!-- Tail light -->
+    <path
+        android:pathData="M38,84L46,82L46,94L40,96z"
+        android:fillColor="#FF8B989F" />
+</vector>

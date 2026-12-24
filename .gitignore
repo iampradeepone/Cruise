@@ -1,0 +1,9 @@
+.gradle/
+.idea/
+build/
+local.properties
+*.apk
+# never commit the private key you share the app with
+release.keystore
+keystore.properties
+.kotlin/

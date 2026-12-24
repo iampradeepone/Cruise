@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+    <style name="Theme.Cruise" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101316</item>
+    </style>
+</resources>

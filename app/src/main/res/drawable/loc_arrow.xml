@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The car while driving: a crisp arrow pointing the way it goes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="34dp" android:height="34dp" android:viewportWidth="34" android:viewportHeight="34">
+    <path android:pathData="M17,6.5L25.5,26L17,21.6L8.5,26Z" android:fillColor="#FFFFC629" android:strokeColor="#FF14171A" android:strokeWidth="1.8" android:strokeLineJoin="round" />
+</vector>

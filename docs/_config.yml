@@ -1,0 +1,6 @@
+# GitHub Pages for Cruise: Settings › Pages › Deploy from a branch › main, /docs.
+title: Cruise
+description: A drive log for Android that keeps every drive on your phone.
+# The Play Store working notes stay in the repo, not on the site.
+exclude:
+  - play-store

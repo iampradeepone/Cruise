@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A place or a parking spot on the map. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="36dp" android:height="44dp" android:viewportWidth="36" android:viewportHeight="44">
+    <path android:pathData="M18,42C18,42 32,27 32,17A14,14 0 1 0 4,17C4,27 18,42 18,42Z" android:fillColor="#FFFFC629" android:strokeColor="#FF14171A" android:strokeWidth="2" />
+    <path android:pathData="M13,17a5,5 0 1 0 10,0a5,5 0 1 0 -10,0" android:fillColor="#FF14171A" />
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The white disc under the position mark. The map adds a soft shadow under it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="34dp" android:height="34dp" android:viewportWidth="34" android:viewportHeight="34">
+    <path android:pathData="M1,17a16,16 0 1 0 32,0a16,16 0 1 0 -32,0" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M1.5,17a15.5,15.5 0 1 0 31,0a15.5,15.5 0 1 0 -31,0" android:strokeColor="#1F14171A" android:strokeWidth="1" />
+</vector>
