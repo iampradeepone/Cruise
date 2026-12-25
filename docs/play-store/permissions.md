@@ -23,18 +23,18 @@ What Cruise asks for, why, and the text for the forms Play Console asks about.
 
 **Describe the feature that uses this foreground service type**
 
-> Cruise records car journeys. The user starts a drive by tapping Start drive, and stops it with
-> Hold to finish. While the drive is recording, a foreground service of type location receives GPS
-> readings once a second to measure the route, distance, time and speed. A notification is shown
-> for the whole drive, and recording can be paused and resumed from it. The service starts only
-> from the user's tap in the app and stops when the drive ends.
+> Cruise records car journeys. The user starts a drive by tapping Start drive in the app. While
+> the drive is recording, a foreground service of type location receives GPS readings about once a
+> second to measure the route, distance, time and speed. A notification is shown for the whole
+> drive, showing the distance and time, and the drive can be paused, resumed or finished from it.
+> The service starts only from the user's tap in the app and stops as soon as the drive ends.
 
 **What is the impact if the task is deferred or interrupted?**
 
 > The drive would be measured wrongly. Any gap in GPS readings is missing from the route and the
-> distance, and drives are used for mileage records and expense claims. The task must run
-> continuously while the user drives, usually with the screen off and the phone in a holder or
-> pocket, so it cannot be scheduled for later or run with WorkManager.
+> distance, and drives are used for mileage records and expense claims. Recording must run
+> continuously while the user drives, usually with the screen off and the phone in a holder, so it
+> cannot be scheduled for later or run with WorkManager.
 
 ### 🎬 Video script
 
@@ -43,9 +43,9 @@ Play asks for a link, such as an unlisted YouTube video. 30–60 seconds, on a r
 | Step | Show |
 |:-:|---|
 | 1 | Cruise on the Drive tab; tap **Start drive** |
-| 2 | The live screen with speed and distance counting, then the notification in the shade |
+| 2 | The live screen with speed and distance counting, then the notification in the shade, with its Pause and Finish buttons |
 | 3 | The screen off for a few seconds while moving — or the drive carrying on after the screen comes back, with the distance grown |
-| 4 | **Hold to finish**; the summary, and the notification gone |
+| 4 | Finish the drive; the summary, and the notification gone |
 
 > [!TIP]
 > Record it on a real drive (as a passenger) or on an emulator with a simulated route
