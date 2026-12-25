@@ -21,7 +21,7 @@ android {
         applicationId = "app.cruise.drivelog"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10
+        versionCode = 11
         versionName = "1.0"
     }
 
