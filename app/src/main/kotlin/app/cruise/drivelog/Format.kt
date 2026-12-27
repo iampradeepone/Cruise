@@ -42,13 +42,14 @@ fun shownDuration(ms: Long): String = duration(ms).replace(" h", "\u00A0h").repl
 
 fun dateOf(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
 
-fun day(ms: Long, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): String {
+/** Fri 25 Dec, or 25 Dec when [short]; Today and Yesterday by name; the year once it isn't this one. */
+fun day(ms: Long, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault(), short: Boolean = false): String {
     val date = dateOf(ms, zone)
     return when (date) {
         today -> "Today"
         today.minusDays(1) -> "Yesterday"
         else -> date.format(
-            DateTimeFormatter.ofPattern(if (date.year == today.year) "EEE d MMM" else "d MMM yyyy", Locale.ENGLISH)
+            DateTimeFormatter.ofPattern(if (date.year != today.year) "d MMM yyyy" else if (short) "d MMM" else "EEE d MMM", Locale.ENGLISH)
         )
     }
 }

@@ -41,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -153,12 +152,18 @@ fun GarageScreen(db: DriveDb, prefs: Prefs, library: Library, options: Options) 
                         RoundButton(R.drawable.ic_edit, stringResource(R.string.vehicle_edit, v.name)) { sheet = VEHICLE + v.id }
                         RoundButton(R.drawable.ic_plus, stringResource(R.string.vehicle_add)) { sheet = VEHICLE }
                     }
-                    if (many) Row(
-                        Modifier.fillMaxWidth().padding(top = Space.x3).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(Space.x2),
-                    ) {
-                        garage.vehicles.forEachIndexed { n, it ->
-                            Chip(it.name, n == pager.currentPage, icon = it.kind.icon()) { scope.launch { if (reduce) pager.scrollToPage(n) else pager.animateScrollToPage(n) } }
+                    if (many) {
+                        val row = rememberSideRow()
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = Space.x3).sideRow(row),
+                            horizontalArrangement = Arrangement.spacedBy(Space.x2),
+                        ) {
+                            garage.vehicles.forEachIndexed { n, it ->
+                                val on = n == pager.currentPage
+                                Chip(it.name, on, Modifier.keptInView(row, on, Space.x2), icon = it.kind.icon()) {
+                                    scope.launch { if (reduce) pager.scrollToPage(n) else pager.animateScrollToPage(n) }
+                                }
+                            }
                         }
                     }
                 }

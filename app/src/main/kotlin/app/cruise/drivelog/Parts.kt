@@ -277,7 +277,8 @@ fun ListRow(
     if (icon != null && !big) IconTile(icon)
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = Type.BodyStrong, maxLines = lines, overflow = TextOverflow.Ellipsis)
-        if (detail != null) Text(detail, style = Type.Label, color = detailColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+        // The detail may take a line more than the title: on a narrow phone it is the part that wraps.
+        if (detail != null) Text(detail, style = Type.Label, color = detailColor, maxLines = if (lines == Int.MAX_VALUE) lines else lines + 1, overflow = TextOverflow.Ellipsis)
     }
     end?.invoke()
 }

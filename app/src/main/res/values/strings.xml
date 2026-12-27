@@ -186,6 +186,8 @@
     <string name="along_the_way">Along the way</string>
     <string name="stopped_for">Stopped %1$s</string>
     <string name="stopped">Stopped for %1$s</string>
+    <string name="short_waits">%1$s in short waits, each under a minute</string>
+    <string name="short_waits_more">Plus %1$s in short waits, each under a minute</string>
     <string name="set_off">Set off</string>
     <string name="arrived">Arrived</string>
     <string name="left_place">Left %1$s</string>

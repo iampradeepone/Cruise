@@ -323,7 +323,15 @@ fun DriveRow(db: DriveDb, d: Drive, shared: Boolean = true, onOpen: ((Long) -> U
             val big = LocalDensity.current.fontScale > LARGE_TEXT
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(d.name, style = Type.BodyStrong, maxLines = if (big) 3 else 2, overflow = TextOverflow.Ellipsis)
-                Muted(listOfNotNull("${day(d.startedAt)}, ${time(d.startedAt)}", d.tag).joinToString(SEP), maxLines = if (big) Int.MAX_VALUE else 1)
+                // Short of room the weekday goes first, and the parts never break inside. On a narrow
+                // phone the tag takes its own line, so it is never cut off or left after a stray dot.
+                val sizing = LocalSizing.current
+                val nb = { t: String -> t.replace(' ', '\u00A0') }
+                Muted(
+                    listOfNotNull("${nb(day(d.startedAt, short = sizing.compact))},\u00A0${nb(time(d.startedAt))}", d.tag?.let(nb))
+                        .joinToString(if (sizing.narrow) "\n" else SEP),
+                    maxLines = if (big) Int.MAX_VALUE else 2,
+                )
                 // With large text the distance and time go under the name, which then has the row's width.
                 if (big) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.x2)) {
                     Figure(distance(d.totals.distanceM, units), units.label, grown(NumSize.Row), (if (shared) Modifier.shared("dist-${d.id}") else Modifier))

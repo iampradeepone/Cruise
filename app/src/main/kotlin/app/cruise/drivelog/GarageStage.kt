@@ -5,13 +5,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -109,11 +107,15 @@ fun PagerState.offsetOf(page: Int): Float = ((currentPage - page) + currentPageO
 
 /** Chips to pick the vehicle a drive is for. */
 @Composable
-fun VehiclePick(garage: GarageData, picked: Vehicle?, inset: Boolean = true, onPick: (Vehicle) -> Unit) = Row(
-    Modifier.fillMaxWidth().then(if (inset) Modifier else Modifier.bleed(Space.Edge)).horizontalScroll(rememberScrollState()).padding(horizontal = Space.Edge),
-    horizontalArrangement = Arrangement.spacedBy(Space.x2),
-) {
-    garage.vehicles.forEach { v ->
-        Chip(v.name, v.id == picked?.id, icon = v.kind.icon()) { onPick(v) }
+fun VehiclePick(garage: GarageData, picked: Vehicle?, inset: Boolean = true, onPick: (Vehicle) -> Unit) {
+    val row = rememberSideRow()
+    Row(
+        Modifier.fillMaxWidth().then(if (inset) Modifier else Modifier.bleed(Space.Edge)).sideRow(row).padding(horizontal = Space.Edge),
+        horizontalArrangement = Arrangement.spacedBy(Space.x2),
+    ) {
+        garage.vehicles.forEach { v ->
+            val on = v.id == picked?.id
+            Chip(v.name, on, Modifier.keptInView(row, on, Space.Edge), icon = v.kind.icon()) { onPick(v) }
+        }
     }
 }

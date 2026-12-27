@@ -202,9 +202,12 @@ object Insights {
         return out
     }
 
-    /** Speed over the drive in at most [count] steps, each the average of its stretch of time. */
+    /**
+     * Speed over the drive in at most [count] steps, each the average of its stretch of time.
+     * Speeds are smoothed first, as on the map, so GPS jitter doesn't draw a zigzag.
+     */
     fun speedSeries(points: List<TrackPoint>, count: Int = 160): List<Double> {
-        val p = points.filter { it.used && it.speedMps != null }
+        val p = Route.smoothed(points).filter { it.speedMps != null }
         if (p.size < 2) return emptyList()
         val start = p.first().timeMs
         val span = (p.last().timeMs - start).coerceAtLeast(1)

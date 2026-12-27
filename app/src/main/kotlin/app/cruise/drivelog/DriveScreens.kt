@@ -254,16 +254,24 @@ fun DriveScreen(db: DriveDb, id: Long, library: Library, options: Options) {
                 if (garage.vehicles.size > 1 || garage.vehicles.isNotEmpty() && vehicle == null) VehiclePick(garage, vehicle, inset = false) { v ->
                     scope.launch(Dispatchers.IO) { db.setVehicle(id, v.id) }
                 }
+                val still = (d.activeMs - d.totals.movingMs).coerceAtLeast(0)
+                // Waits under a minute (traffic lights, junctions) are too short to list as stops.
+                val waits = (still - detail.stops.sumOf { it.lengthMs }).coerceAtLeast(0)
                 Card {
                     Row(Modifier.padding(bottom = Space.x3), verticalAlignment = Alignment.CenterVertically) {
                         Heading(stringResource(R.string.along_the_way), Modifier.weight(1f))
-                        if (detail.stops.isNotEmpty()) Muted(stringResource(R.string.stopped_for, clock(detail.stops.sumOf { it.lengthMs })))
+                        // All the time not moving, so it adds up with Total time and Moving above.
+                        if (still >= 60_000) Muted(stringResource(R.string.stopped_for, clock(still)))
                     }
                     Moment(d.from?.let { stringResource(R.string.left_place, it.name) } ?: stringResource(R.string.set_off), d.startedAt, C.text, last = false,
                         onName = d.start?.takeIf { d.from == null }?.let { { place = it } })
                     detail.stops.forEach { Moment(stringResource(R.string.stopped, clock(it.lengthMs)), it.atMs, C.slow, last = false) }
                     Moment(d.to?.let { stringResource(R.string.arrived_place, it.name) } ?: stringResource(R.string.arrived), d.endedAt ?: d.startedAt, C.fast, last = true,
                         onName = d.end?.takeIf { d.to == null }?.let { { place = it } })
+                    if (waits >= 30_000) Muted(
+                        stringResource(if (detail.stops.isEmpty()) R.string.short_waits else R.string.short_waits_more, clock(waits)),
+                        Modifier.padding(top = Space.x3),
+                    )
                 }
                 val export = @Composable { m: Modifier -> Button(stringResource(R.string.export), m, kind = Kind.Second, icon = R.drawable.ic_share) { nav.go(Screen.Export(id)) } }
                 val delete = @Composable { m: Modifier ->

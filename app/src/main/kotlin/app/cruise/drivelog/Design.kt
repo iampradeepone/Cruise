@@ -66,23 +66,27 @@ object Space {
  * How Cruise fits the phone it is on. Cruise runs in portrait on phones only, so the width is what
  * varies: from about 320 dp (small phones, or a large display size) to about 430 dp.
  *
- * Under [NARROW] the spacing tightens. The showpiece figures, the kilometre stone and the Garage
- * stage follow [scale]. Text, icons and touch sizes never scale: they follow the phone's own font
- * and display size settings, which belong to the person holding it.
+ * The spacing tightens in steps: roomy from [ROOMY] up, tighter on most phones (360 to 400 dp),
+ * tightest under [NARROW]. The showpiece figures, the kilometre stone and the Garage stage follow
+ * [scale]. Text, icons and touch sizes never scale: they follow the phone's own font and display
+ * size settings, which belong to the person holding it.
  */
 @Immutable
 data class Sizing(val widthDp: Float) {
     val narrow: Boolean get() = widthDp < NARROW
+    /** Less than roomy: most phones, and every narrow one. */
+    val compact: Boolean get() = widthDp < ROOMY
     val scale: Float get() = showScale(widthDp)
-    val edge: Dp get() = if (narrow) 16.dp else 20.dp
+    val edge: Dp get() = if (compact) 16.dp else 20.dp
     val card: Dp get() = if (narrow) 12.dp else 16.dp
-    val gap: Dp get() = if (narrow) 8.dp else 12.dp
-    val section: Dp get() = if (narrow) 20.dp else 24.dp
+    val gap: Dp get() = if (compact) 8.dp else 12.dp
+    val section: Dp get() = if (compact) 20.dp else 24.dp
 
     companion object {
         /** The width the design is drawn at. */
         const val BASE = 360f
         const val NARROW = 360f
+        const val ROOMY = 400f
     }
 }
 

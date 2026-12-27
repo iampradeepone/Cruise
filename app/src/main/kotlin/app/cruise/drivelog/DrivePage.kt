@@ -521,7 +521,8 @@ private fun IgnitionBar(
                     Box(Modifier.rotate(90f)) { Ico(R.drawable.ic_next, 14.dp, soft) }
                 }
                 Text(
-                    if (compact) "$read\u00A0${units.label}" else stringResource(R.string.vehicle_kind, stringResource(v.fuel.label()), kind) + SEP + "$read\u00A0${units.label}",
+                    // The reading first: when the line runs short, the kind is what gets cut.
+                    if (compact) "$read\u00A0${units.label}" else "$read\u00A0${units.label}" + SEP + stringResource(R.string.vehicle_kind, stringResource(v.fuel.label()), kind),
                     style = Type.Label, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }

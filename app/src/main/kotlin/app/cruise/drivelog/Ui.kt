@@ -351,7 +351,7 @@ fun SpeedChart(series: List<Double>, top: Double, modifier: Modifier = Modifier,
                 close()
             }
             drawPath(area, c.mid.copy(alpha = 0.14f))
-            for (i in 1 until at.size) drawLine(routeColor(series[i] * 3.6, c), at[i - 1], at[i], 3.dp.toPx(), StrokeCap.Round)
+            for (i in 1 until at.size) drawLine(routeShade(series[i].toFloat(), c), at[i - 1], at[i], 3.dp.toPx(), StrokeCap.Round)
         }
         drawLine(c.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
         // The moment picked on the chart: a line down to the axis and a stone-yellow dot on the curve.

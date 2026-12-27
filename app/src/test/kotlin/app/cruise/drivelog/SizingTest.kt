@@ -11,8 +11,23 @@ import kotlin.math.pow
 class SizingTest {
     @Test fun theDesignWidthIsUnchanged() {
         assertEquals(1f, showScale(360f), 0.0001f)
-        val s = Sizing(360f)
-        assertFalse(s.narrow)
+    }
+
+    @Test fun mostPhonesGetSlightlyTighterSpacing() {
+        for (w in listOf(360f, 384f, 393f)) {
+            val s = Sizing(w)
+            assertFalse(s.narrow)
+            assertTrue(s.compact)
+            assertEquals(16.dp, s.edge)
+            assertEquals(16.dp, s.card)
+            assertEquals(8.dp, s.gap)
+            assertEquals(20.dp, s.section)
+        }
+    }
+
+    @Test fun widePhonesKeepTheRoomySpacing() {
+        val s = Sizing(412f)
+        assertFalse(s.compact)
         assertEquals(20.dp, s.edge)
         assertEquals(16.dp, s.card)
         assertEquals(12.dp, s.gap)
