@@ -155,12 +155,13 @@ fun GarageScreen(db: DriveDb, prefs: Prefs, library: Library, options: Options) 
                     if (many) {
                         val row = rememberSideRow()
                         Row(
-                            Modifier.fillMaxWidth().padding(top = Space.x3).sideRow(row),
+                            // Edge to edge, like the other chip rows, so a chip scrolled aside isn't cut at the margin.
+                            Modifier.fillMaxWidth().padding(top = Space.x3).bleed(Space.Edge).sideRow(row).padding(horizontal = Space.Edge),
                             horizontalArrangement = Arrangement.spacedBy(Space.x2),
                         ) {
                             garage.vehicles.forEachIndexed { n, it ->
                                 val on = n == pager.currentPage
-                                Chip(it.name, on, Modifier.keptInView(row, on, Space.x2), icon = it.kind.icon()) {
+                                Chip(it.name, on, Modifier.keptInView(row, on, Space.Edge), icon = it.kind.icon()) {
                                     scope.launch { if (reduce) pager.scrollToPage(n) else pager.animateScrollToPage(n) }
                                 }
                             }
