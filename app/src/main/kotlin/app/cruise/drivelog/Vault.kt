@@ -131,9 +131,13 @@ object Vault {
         }
     }
 
-    /** How strong a password looks, from 0 to 4: length counts most, then a mix of kinds. */
+    /**
+     * How strong a password looks, from 0 to 4: length counts most, then a mix of kinds. One that is
+     * among the first anyone would try is weak however long it is, but may still be used.
+     */
     fun strength(password: String): Int {
         if (password.length < MIN_LENGTH) return 0
+        if (guessable(password)) return 1
         val kinds = listOf(
             password.any { it.isLowerCase() }, password.any { it.isUpperCase() },
             password.any { it.isDigit() }, password.any { !it.isLetterOrDigit() },
@@ -146,4 +150,28 @@ object Vault {
     }
 
     const val MIN_LENGTH = 8
+
+    /**
+     * A common word or keyboard run, perhaps with digits or symbols around it and letters swapped
+     * for look-alikes ("P@ssw0rd123!"), or one character repeated, or a run such as "12345678".
+     */
+    internal fun guessable(password: String): Boolean {
+        val p = password.lowercase()
+        if (p.toSet().size <= 2 || run(p)) return true
+        val core = p.trim { !it.isLetter() }.map { LOOKALIKE[it] ?: it }.joinToString("").filter { it.isLetter() }
+        if (core.length <= 3 || run(core)) return true
+        return COMMON.any { it in core && core.length - it.length <= 3 }
+    }
+
+    /** Each character one after the one before, up or down: "abcdef", "987654". */
+    private fun run(s: String) = s.length >= 4 && s.zipWithNext { a, b -> b - a }.toSet().let { it == setOf(1) || it == setOf(-1) }
+
+    private val LOOKALIKE = mapOf('0' to 'o', '1' to 'i', '3' to 'e', '4' to 'a', '5' to 's', '7' to 't', '@' to 'a', '$' to 's', '!' to 'i')
+
+    private val COMMON = listOf(
+        "password", "passwort", "qwerty", "qwertz", "azerty", "asdfgh", "zxcvbn", "iloveyou", "welcome", "letmein",
+        "admin", "login", "secret", "master", "monkey", "dragon", "sunshine", "princess", "football", "baseball",
+        "cricket", "superman", "batman", "trustno", "whatever", "freedom", "shadow", "michael", "charlie", "india",
+        "cruise", "backup", "changeme", "default", "computer", "internet", "android", "google", "samsung",
+    )
 }

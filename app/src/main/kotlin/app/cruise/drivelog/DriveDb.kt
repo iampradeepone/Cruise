@@ -38,6 +38,39 @@ class DriveDb private constructor(context: Context) :
         } finally {
             fresh.close()
         }
+        if (oldVersion < 6) cutParkedTails(db)
+    }
+
+    /** Ends each saved drive that was left recording while parked where the car stopped. */
+    private fun cutParkedTails(db: SQLiteDatabase) {
+        // The number is written in: an argument would be text, and SQLite finds no number >= text.
+        val drives = db.rawQuery(
+            "SELECT id, ended_at, active_ms FROM drive WHERE saved = 1 AND ended_at IS NOT NULL " +
+                "AND active_ms - moving_ms >= ${ParkedTail.MIN_MS}",
+            null,
+        ).use { c -> buildList { while (c.moveToNext()) add(Triple(c.getLong(0), c.getLong(1), c.getLong(2))) } }
+        drives.forEach { (id, endedAt, activeMs) -> cutParkedTail(db, id, endedAt, activeMs)?.let { saveCut(db, id, it) } }
+    }
+
+    /**
+     * Marks the readings after the car stopped as not used, if the drive ran on while parked
+     * (see [ParkedTail]), and returns when it ended and how long was recorded. Null if nothing changed.
+     */
+    private fun cutParkedTail(db: SQLiteDatabase, driveId: Long, endedAt: Long, activeMs: Long): ParkedTail.Cut? {
+        val cut = ParkedTail.find(readPoints(driveId, 1, db), endedAt, activeMs) ?: return null
+        db.update(
+            "point", ContentValues().apply { put("used", 0) },
+            "drive_id = ? AND time_ms > ? AND used = 1", arrayOf(driveId.toString(), cut.endedAt.toString()),
+        )
+        return cut
+    }
+
+    private fun saveCut(db: SQLiteDatabase, driveId: Long, cut: ParkedTail.Cut) {
+        db.update("drive", ContentValues().apply {
+            put("ended_at", cut.endedAt)
+            put("active_ms", cut.activeMs)
+        }, "id = ?", arrayOf(driveId.toString()))
+        findEnds(db, "WHERE id = $driveId")
     }
 
     private fun findEnds(db: SQLiteDatabase, which: String) = Schema.findEnds(AndroidSql(db), which)
@@ -72,16 +105,25 @@ class DriveDb private constructor(context: Context) :
         }
     }
 
+    /** Saves a drive. One left recording while parked ends where the car stopped. */
     fun finish(driveId: Long, endedAt: Long, activeMs: Long, totals: Totals) {
-        writableDatabase.update(
-            "drive",
-            totalsOf(activeMs, totals).apply {
-                put("ended_at", endedAt)
-                put("saved", 1)
-            },
-            "id = ?", arrayOf(driveId.toString()),
-        )
-        findEnds(writableDatabase, "WHERE id = $driveId")
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val cut = cutParkedTail(db, driveId, endedAt, activeMs)
+            db.update(
+                "drive",
+                totalsOf(cut?.activeMs ?: activeMs, totals).apply {
+                    put("ended_at", cut?.endedAt ?: endedAt)
+                    put("saved", 1)
+                },
+                "id = ?", arrayOf(driveId.toString()),
+            )
+            findEnds(db, "WHERE id = $driveId")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
         changed()
     }
 
@@ -134,6 +176,8 @@ class DriveDb private constructor(context: Context) :
                     })
                     points.forEach { insertPoint(db, id, it) }
                     findEnds(db, "WHERE id = $id")
+                    // A backup made by an older Cruise may hold a drive that ran on while parked.
+                    d.endedAt?.let { end -> cutParkedTail(db, id, end, d.activeMs)?.let { saveCut(db, id, it) } }
                     added++
                 }
             }
@@ -357,7 +401,7 @@ class DriveDb private constructor(context: Context) :
         return readPoints(driveId, maxOf(1, all / count))
     }
 
-    private fun readPoints(driveId: Long, every: Int): List<TrackPoint> = readableDatabase.rawQuery(
+    private fun readPoints(driveId: Long, every: Int, db: SQLiteDatabase = readableDatabase): List<TrackPoint> = db.rawQuery(
         "SELECT time_ms, lat, lon, altitude, speed, accuracy, segment, used FROM point " +
             "WHERE drive_id = ? AND id % $every = 0 ORDER BY id",
         arrayOf(driveId.toString()),

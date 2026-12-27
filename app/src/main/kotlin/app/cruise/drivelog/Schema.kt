@@ -11,9 +11,11 @@ package app.cruise.drivelog
  *  3. a drive's vehicle; vehicles, fill-ups and reminders
  *  4. a drive's tag and where it began and ended; places
  *  5. nothing new: an upgrade from any version now ends by [repair]ing what is missing
+ *  6. nothing new in the tables: saved drives left recording while parked end where the car
+ *     stopped ([ParkedTail], done by [DriveDb] as it reads the readings)
  */
 object Schema {
-    const val VERSION = 5
+    const val VERSION = 6
 
     /** What the schema code needs from a database. */
     interface Sql {

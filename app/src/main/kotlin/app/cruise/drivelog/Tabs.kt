@@ -596,7 +596,8 @@ fun SettingsScreen(db: DriveDb, prefs: Prefs, o: Options, library: Library, visi
                             else -> stringResource(R.string.backup_tile_last, "${day(backups.lastAt)}, ${time(backups.lastAt)}")
                         },
                         R.drawable.ic_save,
-                        if (backups.nightly && backups.ready) stringResource(R.string.backup_nightly_badge) else "", m, dark = true,
+                        // Dark, the page's main action, only while the drives are on this phone alone.
+                        if (backups.nightly && backups.ready) stringResource(R.string.backup_nightly_badge) else "", m, dark = !backups.ready,
                     ) { sheet = DataSheet.Backup }
                     DataTile(stringResource(R.string.restore), stringResource(R.string.restore_detail), R.drawable.ic_restore, "", m) {
                         sheet = DataSheet.Restore

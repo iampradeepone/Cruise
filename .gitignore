@@ -7,3 +7,7 @@ local.properties
 release.keystore
 keystore.properties
 .kotlin/
+
+# Cruise backups hold personal drive data
+*.cruise
+.DS_Store

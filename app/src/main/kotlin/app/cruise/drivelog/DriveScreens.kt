@@ -63,6 +63,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -105,6 +106,13 @@ private class Detail(val drive: Drive, val points: List<TrackPoint>) {
 /** The map's height on the drive screen. */
 private val MAP = 400.dp
 
+/** What covers the map at its top and bottom (the buttons, the legend), and the room the map leaves round a route. */
+private val MAP_BAR = 72.dp
+private val MAP_EDGE = 40.dp
+
+/** How long the map may take to draw before it is shown anyway. */
+private const val MAP_WAIT_MS = 1500L
+
 @Composable
 fun DriveScreen(db: DriveDb, id: Long, library: Library, options: Options) {
     val scope = rememberCoroutineScope()
@@ -140,11 +148,20 @@ fun DriveScreen(db: DriveDb, id: Long, library: Library, options: Options) {
                 // While the drive grows out of its row, the map would be drawn tiny and zoomed far into the
                 // route, a thick blue bar for a moment. The sketch stands in until the movement ends.
                 val growing = LocalAnimated.current?.transition?.isRunning == true
-                val mapAlpha by animateFloatAsState(if (growing) 0f else 1f, Motion.change(LocalReduceMotion.current), label = "map in")
-                if (!options.showMap || mapAlpha < 1f) RouteSketch(detail.points, Modifier.fillMaxSize().statusBarsPadding().padding(top = 48.dp, bottom = 40.dp))
+                // The map fades in once it has drawn the route, over a sketch drawn just as it will
+                // draw it, so the route holds still and the streets appear beneath it. Without the
+                // internet the map never settles, so after a moment it comes anyway.
+                var mapReady by remember(id) { mutableStateOf(false) }
+                LaunchedEffect(id) {
+                    kotlinx.coroutines.delay(MAP_WAIT_MS)
+                    mapReady = true
+                }
+                val mapAlpha by animateFloatAsState(if (growing || !mapReady) 0f else 1f, Motion.change(LocalReduceMotion.current), label = "map in")
+                if (!options.showMap) RouteSketch(detail.points, Modifier.fillMaxSize().statusBarsPadding().padding(top = 48.dp, bottom = 40.dp))
+                else if (mapAlpha < 1f) RouteSketch(detail.points, Modifier.fillMaxSize(), asMap = MapEdges(MAP_EDGE, MAP_BAR + MAP_EDGE, MAP_EDGE, MAP_BAR + MAP_EDGE))
                 if (options.showMap) CruiseMap(
-                    stringResource(R.string.map_route_label), Modifier.fillMaxSize().graphicsLayer { alpha = mapAlpha }, route = detail.points, top = 72.dp, bottom = 72.dp,
-                    credit = false, car = moment?.let { Here(it.lat, it.lon, it.bearing) },
+                    stringResource(R.string.map_route_label), Modifier.fillMaxSize().graphicsLayer { alpha = mapAlpha }, route = detail.points, top = MAP_BAR, bottom = MAP_BAR,
+                    credit = false, car = moment?.let { Here(it.lat, it.lon, it.bearing) }, onReady = { mapReady = true },
                 )
                 Fades(top = 96.dp, bottom = 0.dp)
                 if (options.showMap) {

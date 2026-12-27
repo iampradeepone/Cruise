@@ -68,7 +68,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.max
 
 /** The height of the tab bar above the system's own bar. */
@@ -214,52 +214,71 @@ fun SpeedBar(mps: Double) {
     }
 }
 
+/** A route's colour at [speedMps], in the steps the map draws routes in ([Route.shade]). */
+fun routeShade(speedMps: Float?, c: Palette): Color =
+    Color(0xFF000000.toInt() or Route.shade(speedMps, RouteColors(c.slow.toArgb(), c.mid.toArgb(), c.fast.toArgb())))
+
 fun routeColor(kmh: Double, c: Palette): Color {
     val rgb = Route.color(kmh, RouteColors(c.slow.toArgb(), c.mid.toArgb(), c.fast.toArgb()))
     return Color(0xFF000000.toInt() or rgb)
 }
 
+/** Room left clear at a map's edges, so a route drawn in place of the map sits where the map puts it. */
+data class MapEdges(val left: Dp, val top: Dp, val right: Dp, val bottom: Dp)
+
 /**
  * The shape of the route, coloured by speed. Used for small pictures, and when the map is turned off.
  * For a replay with the map off, [driven] is the part driven so far: the rest of the route is drawn
  * faint behind it, and [car] marks where the car is.
+ *
+ * With [asMap], it stands in for a map framing the route with those edges: drawn the way the map
+ * draws it, the same size and in the same place, so the map can fade in over it without a jump.
  */
 @Composable
 fun RouteSketch(
     points: List<TrackPoint>, modifier: Modifier = Modifier, small: Boolean = false,
-    driven: List<TrackPoint>? = null, car: Here? = null,
+    driven: List<TrackPoint>? = null, car: Here? = null, asMap: MapEdges? = null,
 ) {
     val c = C
     val label = stringResource(R.string.route_shape)
-    val used = remember(points) { Route.thin(points, if (small) 200 else 1200) }
-    val sofar = remember(driven) { driven?.let { Route.thin(it, 1200) } }
+    val used = remember(points) { Route.thin(Route.smoothed(points), if (small) 200 else 1200) }
+    val sofar = remember(driven) { driven?.let { Route.thin(Route.smoothed(it), 1200) } }
     // A small sketch sits in a row that already says what the drive is, so it is not read out.
     Canvas(if (small) modifier.clearAndSetSemantics { } else modifier.semantics { contentDescription = label }) {
         if (used.size < 2) return@Canvas
-        val squash = cos(Math.toRadians(used[0].lat))
-        val xs = used.map { it.lon * squash }
-        val ys = used.map { -it.lat }
+        // As the map lays the world flat (Web Mercator), in its units: the whole world is 1 across.
+        fun x(lon: Double) = lon / 360
+        fun y(lat: Double) = -kotlin.math.ln(kotlin.math.tan(Math.PI / 4 + Math.toRadians(lat) / 2)) / (2 * Math.PI)
+        val xs = used.map { x(it.lon) }
+        val ys = used.map { y(it.lat) }
         val w = xs.max() - xs.min()
         val h = ys.max() - ys.min()
         val midX = (xs.max() + xs.min()) / 2
         val midY = (ys.max() + ys.min()) / 2
         val pad = (if (small) 10.dp else 36.dp).toPx()
-        val scale = minOf((size.width - 2 * pad) / max(w, 1e-6), (size.height - 2 * pad) / max(h, 1e-6))
-        val at = used.indices.map {
-            Offset(
-                (size.width / 2 + (xs[it] - midX) * scale).toFloat(),
-                (size.height / 2 + (ys[it] - midY) * scale).toFloat(),
-            )
-        }
-        fun place(lat: Double, lon: Double) = Offset(
-            (size.width / 2 + (lon * squash - midX) * scale).toFloat(),
-            (size.height / 2 + (-lat - midY) * scale).toFloat(),
-        )
-        val width = (if (small) 2.5.dp else 5.dp).toPx()
+        // The map's edges, kept in proportion while the space is still small (the page growing open).
+        val k = asMap?.let { e -> minOf(1f, size.height * 0.6f / (e.top + e.bottom).toPx(), size.width * 0.6f / (e.left + e.right).toPx()) }
+        val left = asMap?.let { it.left.toPx() * k!! } ?: pad
+        val top = asMap?.let { it.top.toPx() * k!! } ?: pad
+        val right = asMap?.let { it.right.toPx() * k!! } ?: pad
+        val bottom = asMap?.let { it.bottom.toPx() * k!! } ?: pad
+        // At zoom z the world is 512 × 2^z dp across. The map goes no closer than 16 for a tiny route.
+        val closest = 512 * 2.0.pow(16) * density
+        val scale = minOf((size.width - left - right) / max(w, 1e-12), (size.height - top - bottom) / max(h, 1e-12), if (asMap != null) closest else Double.MAX_VALUE)
+        val cx = left + (size.width - left - right) / 2
+        val cy = top + (size.height - top - bottom) / 2
+        fun place(lat: Double, lon: Double) = Offset((cx + (x(lon) - midX) * scale).toFloat(), (cy + (y(lat) - midY) * scale).toFloat())
+        val at = used.map { place(it.lat, it.lon) }
+        // The map's line and casing widths, which grow with its zoom from 10 to 17.
+        val zoom = kotlin.math.log2(scale / density / 512)
+        fun byZoom(at10: Float, at17: Float) = (at10 + (at17 - at10) * ((zoom - 10) / 7).coerceIn(0.0, 1.0).toFloat()).dp.toPx()
+        val width = if (asMap != null) byZoom(3f, 7f) else (if (small) 2.5.dp else 5.dp).toPx()
+        val casing = if (asMap != null) byZoom(6f, 11f) else width + (if (small) 2.dp else 3.dp).toPx()
+        val ground = if (asMap != null) (if (c.dark) Color(0xFF07090B) else Color.White) else c.bg.copy(alpha = 0.9f)
         // A dark casing under the colours, so the line reads on any background.
         for (i in 1 until at.size) {
             if (used[i].segment != used[i - 1].segment) continue
-            drawLine(c.bg.copy(alpha = 0.9f), at[i - 1], at[i], width + (if (small) 2.dp else 3.dp).toPx(), StrokeCap.Round)
+            drawLine(ground, at[i - 1], at[i], casing, StrokeCap.Round)
         }
         if (sofar != null) {
             // Replay: the whole route faint, the part driven so far in its speed colours.
@@ -270,14 +289,14 @@ fun RouteSketch(
             val dr = sofar.map { place(it.lat, it.lon) }
             for (i in 1 until dr.size) {
                 if (sofar[i].segment != sofar[i - 1].segment) continue
-                drawLine(routeColor((sofar[i].speedMps ?: 0f) * 3.6, c), dr[i - 1], dr[i], width, StrokeCap.Round)
+                drawLine(routeShade(sofar[i].speedMps, c), dr[i - 1], dr[i], width, StrokeCap.Round)
             }
             drawCircle(Ink, 7.dp.toPx(), at.first())
             drawCircle(Color.White, 5.dp.toPx(), at.first())
             if (car != null) {
                 val p = place(car.lat, car.lon)
                 // The short stretch from the last drawn reading to the car, between redraws.
-                if (dr.isNotEmpty()) drawLine(routeColor((sofar.last().speedMps ?: 0f) * 3.6, c), dr.last(), p, width, StrokeCap.Round)
+                if (dr.isNotEmpty()) drawLine(routeShade(sofar.last().speedMps, c), dr.last(), p, width, StrokeCap.Round)
                 drawCircle(Ink, 11.dp.toPx(), p)
                 drawCircle(Highway, 8.dp.toPx(), p)
             }
@@ -285,11 +304,16 @@ fun RouteSketch(
         }
         for (i in 1 until at.size) {
             if (used[i].segment != used[i - 1].segment) continue
-            val kmh = (used[i].speedMps ?: 0f) * 3.6
-            drawLine(routeColor(kmh, c), at[i - 1], at[i], width, StrokeCap.Round)
+            drawLine(routeShade(used[i].speedMps, c), at[i - 1], at[i], width, StrokeCap.Round)
         }
         if (small) {
             drawCircle(c.text, 3.dp.toPx(), at.last())
+        } else if (asMap != null) {
+            // The map's start and end marks.
+            drawCircle(Ink, 8.dp.toPx(), at.first())
+            drawCircle(Color.White, 5.dp.toPx(), at.first())
+            drawCircle(Ink, 10.dp.toPx(), at.last())
+            drawCircle(Highway, 7.dp.toPx(), at.last())
         } else {
             drawCircle(Ink, 7.dp.toPx(), at.first())
             drawCircle(Color.White, 5.dp.toPx(), at.first())

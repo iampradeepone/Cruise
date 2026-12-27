@@ -74,8 +74,21 @@ class VaultTest {
 
     @Test fun strength() {
         assertEquals(0, Vault.strength("short"))
-        assertEquals(1, Vault.strength("abcdefgh"))
-        assertEquals(2, Vault.strength("abcdefghijkl"))
+        assertEquals(1, Vault.strength("mangoesx"))
+        assertEquals(2, Vault.strength("mangoriveted"))
         assertEquals(4, Vault.strength("tea at the hill fort 9"))
+    }
+
+    /** Long and mixed, but among the first passwords anyone tries: weak, though still allowed. */
+    @Test fun commonPasswordsAreWeak() {
+        listOf(
+            "password2468", "Password2468!", "P@ssw0rd2024", "qwerty123456", "iloveyou2025", "mypassword1",
+            "12345678", "abcdefghijkl", "987654321", "aaaaaaaaaa", "abababab", "11111111", "Cruise@2026",
+        ).forEach { assertEquals(it, 1, Vault.strength(it)) }
+    }
+
+    @Test fun ordinaryWordsAreNotMistakenForCommonOnes() {
+        assertEquals(4, Vault.strength("Passing Monsoon Clouds 7"))
+        assertEquals(3, Vault.strength("mango river 42"))
     }
 }

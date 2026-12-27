@@ -41,6 +41,35 @@ class RouteTest {
         assertFalse(Route.line(12.9, 77.6, 12.9001, 77.6, "#FFFFFF") == Route.EMPTY)
     }
 
+    private fun colours(json: String) = Regex("\"c\":\"(#[0-9A-F]{6})\"").findAll(json).map { it.groupValues[1] }.toList()
+
+    @Test fun jitteryGpsSpeedDrawsAFewLongLinesNotBeads() {
+        // Ten minutes at about 40 km/h, the GPS speed jumping 25 km/h either way from second to second.
+        val route = (0 until 600).map { i -> p(i, 12.9 + i * 0.0001, 77.6, kmh = if (i % 2 == 0) 15f else 65f) }
+        assertTrue(lines(Route.geoJson(route, colors)).size <= 3)
+    }
+
+    @Test fun aRealChangeOfSpeedStillShows() {
+        // A minute in town, then a minute on the highway.
+        val route = (0 until 120).map { i -> p(i, 12.9 + i * 0.0002, 77.6, kmh = if (i < 60) 20f else 80f) }
+        val c = colours(Route.geoJson(route, colors))
+        assertEquals(Route.hex(Route.shade(20 / 3.6f, colors)), c.first())
+        assertEquals(Route.hex(Route.shade(80 / 3.6f, colors)), c.last())
+    }
+
+    @Test fun speedsAreNotAveragedAcrossAPause() {
+        val route = (0 until 20).map { p(it, 12.9 + it * 0.0001, 77.6, kmh = 10f) } +
+            (20 until 40).map { p(it, 12.95 + it * 0.0001, 77.6, kmh = 90f, segment = 1) }
+        val s = Route.smoothed(route)
+        assertEquals(10f, s[19].speedMps!! * 3.6f, 0.01f)
+        assertEquals(90f, s[20].speedMps!! * 3.6f, 0.01f)
+    }
+
+    @Test fun coloursComeInSteps() {
+        assertEquals(Route.shade(41 / 3.6f, colors), Route.shade(42 / 3.6f, colors))
+        assertFalse(Route.shade(40 / 3.6f, colors) == Route.shade(50 / 3.6f, colors))
+    }
+
     @Test fun separateStretchesAreNotJoined() {
         val route = listOf(p(0, 12.9, 77.6), p(1, 12.9001, 77.6), p(2, 12.95, 77.65, segment = 1), p(3, 12.9501, 77.65, segment = 1))
         assertEquals(2, lines(Route.geoJson(route, colors)).size)

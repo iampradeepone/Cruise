@@ -184,7 +184,7 @@ class Undo(
                 }
                 hide(key, false)
             }
-        }), scope)
+        }))
     }
 }
 
@@ -256,7 +256,7 @@ private fun App(prefs: Prefs, options: Options) {
     val recording by RecordingService.state.collectAsStateWithLifecycle()
     val finished by RecordingService.finished.collectAsStateWithLifecycle()
     val changes by db.changes.collectAsStateWithLifecycle()
-    val messages = remember { Messages() }
+    val messages = remember { Messages(scope) }
     var hidden by remember { mutableStateOf(emptySet<String>()) }
     val pending = remember { PendingDeletes(context) }
     val undo = remember { Undo({ key, on -> hidden = if (on) hidden + key else hidden - key }, messages, scope, pending) }
@@ -274,7 +274,7 @@ private fun App(prefs: Prefs, options: Options) {
     LaunchedEffect(finished) {
         when (val f = finished) {
             is RecordingService.Finished.Saved -> summary = f.driveId
-            RecordingService.Finished.TooShort -> messages.show(Message(tooShort), scope)
+            RecordingService.Finished.TooShort -> messages.show(Message(tooShort))
             null -> return@LaunchedEffect
         }
         RecordingService.clearFinished()

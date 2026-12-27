@@ -586,6 +586,7 @@
     <string name="password_hide">Hide password</string>
     <string name="password_too_short">Too short</string>
     <string name="password_weak">Weak: add more letters or words</string>
+    <string name="password_common">Weak: one of the first passwords anyone would try</string>
     <string name="password_fair">Fair</string>
     <string name="password_good">Good</string>
     <string name="password_strong">Strong</string>
@@ -673,5 +674,10 @@
     <string name="notify_avg">avg %1$s %2$s</string>
     <string name="notify_finish">Finish</string>
     <string name="notify_finish_sure">Tap again to finish</string>
+    <string name="channel_parked">Still driving?</string>
+    <string name="channel_parked_detail">Asks when a drive has stood still for a long time</string>
+    <string name="notify_parked_title">Still driving?</string>
+    <string name="notify_parked_text">Stopped for %1$d min. If you’ve arrived, finish the drive; otherwise it finishes by itself in %2$d min.</string>
+    <string name="notify_parked_keep">Keep recording</string>
     <string name="notify_reminder">%1$s: %2$s</string>
 </resources>

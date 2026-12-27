@@ -48,7 +48,8 @@ class StatesActivity : ComponentActivity() {
         setContent {
             val options by prefs.now.collectAsStateWithLifecycle()
             CruiseTheme(options) {
-                val messages = remember { Messages() }
+                val scope = rememberCoroutineScope()
+                val messages = remember { Messages(scope) }
                 CompositionLocalProvider(LocalMessages provides messages, LocalNav provides remember { Nav(listOf(Screen.Tabs(Tab.Drive))) }) {
                     Box(Modifier.fillMaxSize().background(C.bg)) {
                         Show(state, prefs, options, messages)
@@ -71,7 +72,6 @@ private fun drive(id: Long, km: Double, name: String? = null, tag: String? = nul
 private fun Show(state: String, prefs: Prefs, options: Options, messages: Messages) {
     val context = LocalContext.current
     val db = remember { DriveDb.get(context) }
-    val scope = rememberCoroutineScope()
     val now = SystemClock.elapsedRealtime()
     val words = Words(context)
     val empty = Library(emptyList(), null, GarageData(), emptyList())
@@ -113,7 +113,7 @@ private fun Show(state: String, prefs: Prefs, options: Options, messages: Messag
                 else -> words.s(R.string.drive_too_short)
             }
             val undo = state == "msg-undo"
-            LaunchedEffect(Unit) { messages.show(Message(text, if (undo) words.s(R.string.undo) else null, if (undo) ({}) else null), scope) }
+            LaunchedEffect(Unit) { messages.show(Message(text, if (undo) words.s(R.string.undo) else null, if (undo) ({}) else null)) }
             Column(Modifier.statusBarsPadding()) { TopBar(words.s(R.string.tab_settings)) }
         }
         else -> Column(

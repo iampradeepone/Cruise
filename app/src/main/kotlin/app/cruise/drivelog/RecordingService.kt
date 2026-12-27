@@ -79,6 +79,8 @@ class RecordingService : Service() {
     private var finishAskedAt = 0L
     /** What the notification last showed, so an unchanged one isn't sent again. */
     private var shown: String? = null
+    /** "Still driving?" has been asked in this stop. */
+    private var askedParked = false
 
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -100,6 +102,12 @@ class RecordingService : Service() {
                 setShowBadge(false)
             }
         )
+        // A question, so unlike the quiet recording notification it may make a sound.
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(PARKED_CHANNEL, getString(R.string.channel_parked), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = getString(R.string.channel_parked_detail)
+            }
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -109,6 +117,7 @@ class RecordingService : Service() {
             RESUME -> handler.post { resume() }
             FINISH -> handler.post { finish() }
             FINISH_ASK -> handler.post { askFinish() }
+            KEEP -> handler.post { keepGoing() }
             else -> if (state.value == null) stopSelf()
         }
         // Android does not let a restarted service use location from the background, so a drive
@@ -144,6 +153,7 @@ class RecordingService : Service() {
             _state.value = Recording(db.start(startedAt, db.garage().inUse(Prefs.get(this).now.value.vehicle)?.id), startedAt, runningSince = now)
         }
         stillSince = null
+        askedParked = false
         places = db.places()
         from = null
         finishAskedAt = 0
@@ -184,6 +194,7 @@ class RecordingService : Service() {
         if (!s.paused) return
         segment++
         stillSince = null
+        clearParked()
         _state.value = s.copy(
             paused = false, autoPaused = false, runningSince = SystemClock.elapsedRealtime(), lastFixAt = null,
         )
@@ -195,6 +206,7 @@ class RecordingService : Service() {
         val s = _state.value
         client.removeLocationUpdates(callback)
         releaseWakeLock()
+        clearParked()
         if (s != null) {
             if (s.totals.distanceM < MIN_DISTANCE_M) {
                 db.delete(s.driveId)
@@ -238,15 +250,15 @@ class RecordingService : Service() {
 
     private fun onFix(l: Location) {
         val s = _state.value ?: return
+        val at = l.elapsedRealtimeNanos / 1_000_000
         if (s.paused) {
             // After an automatic pause the GPS stays on, only to notice the car moving off.
             if (!s.autoPaused) return
             val off = l.hasSpeed() && l.speed >= 3f && l.hasAccuracy() && l.accuracy <= TrackFilter.MAX_ACCURACY_M
             movingAgain = if (off) movingAgain + 1 else 0
-            if (movingAgain >= 2) resume()
+            if (movingAgain >= 2) resume() else checkParked(at)
             return
         }
-        val at = l.elapsedRealtimeNanos / 1_000_000
         // The first reading can be an old one from before the drive began.
         if (at < (s.runningSince ?: return)) return
 
@@ -280,12 +292,62 @@ class RecordingService : Service() {
         )
         _state.value = next
 
-        if (filter.moving) stillSince = null
-        else if (used) {
+        if (filter.moving) {
+            stillSince = null
+            clearParked()
+        } else if (used) {
             val since = stillSince ?: at.also { stillSince = it }
+            if (checkParked(at)) return
             if (at - since >= LONG_STOP_MS && Prefs.get(this).now.value.autoPause) return hold(next, auto = true)
         }
         updateNotification()
+    }
+
+    /**
+     * A long stop may be a forgotten Finish: after [ASK_PARKED_MS] standing still, ask; after
+     * [GIVE_UP_MS], finish. Saving cuts off the parked time either way. True if the drive finished.
+     */
+    private fun checkParked(at: Long): Boolean {
+        val still = at - (stillSince ?: return false)
+        if (still >= GIVE_UP_MS) {
+            finish()
+            return true
+        }
+        if (still >= ASK_PARKED_MS && !askedParked) {
+            askedParked = true
+            askParked()
+        }
+        return false
+    }
+
+    private fun askParked() {
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(this, PARKED_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0xFFFFC629.toInt())
+            .setContentTitle(getString(R.string.notify_parked_title))
+            .setContentText(getString(R.string.notify_parked_text, ASK_PARKED_MS / 60_000, (GIVE_UP_MS - ASK_PARKED_MS) / 60_000))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            // A plain question, so one tap is an answer: unlike the recording notification's Finish.
+            .addAction(R.drawable.ic_stop, getString(R.string.notify_finish), press(FINISH, 3))
+            .addAction(R.drawable.ic_play, getString(R.string.notify_parked_keep), press(KEEP, 4))
+            .build()
+        getSystemService(NotificationManager::class.java).notify(PARKED_NOTIFICATION, n)
+    }
+
+    /** "Keep recording": the stop starts counting again, and is asked about again later. */
+    private fun keepGoing() {
+        if (_state.value == null) return
+        stillSince = stillSince?.let { SystemClock.elapsedRealtime() }
+        clearParked()
+    }
+
+    private fun clearParked() {
+        if (!askedParked) return
+        askedParked = false
+        getSystemService(NotificationManager::class.java).cancel(PARKED_NOTIFICATION)
     }
 
     private fun updateNotification(force: Boolean = false) {
@@ -374,6 +436,7 @@ class RecordingService : Service() {
     override fun onDestroy() {
         client.removeLocationUpdates(callback)
         releaseWakeLock()
+        getSystemService(NotificationManager::class.java).cancel(PARKED_NOTIFICATION)
         thread.quitSafely()
         // If Android stopped the service itself, the drive stays unfinished and can be continued.
         _state.value = null
@@ -393,6 +456,12 @@ class RecordingService : Service() {
         private const val MIN_DISTANCE_M = 50.0
         private const val UNKNOWN_ACCURACY = 9999f
         private const val LONG_STOP_MS = 5 * 60 * 1000L
+        private const val PARKED_CHANNEL = "parked"
+        private const val PARKED_NOTIFICATION = 3
+        /** Standing still this long, the drive asks whether it is over. */
+        private const val ASK_PARKED_MS = 10 * 60 * 1000L
+        /** And this long, it finishes by itself. Long enough for a level crossing or a jam. */
+        private const val GIVE_UP_MS = 30 * 60 * 1000L
         private const val MAX_DRIVE_MS = 24 * 60 * 60 * 1000L
 
         const val START = "app.cruise.START"
@@ -400,6 +469,7 @@ class RecordingService : Service() {
         const val RESUME = "app.cruise.RESUME"
         const val FINISH = "app.cruise.FINISH"
         private const val FINISH_ASK = "app.cruise.FINISH_ASK"
+        private const val KEEP = "app.cruise.KEEP"
         private const val FINISH_ASK_MS = 5000L
 
         private val _state = MutableStateFlow<Recording?>(null)

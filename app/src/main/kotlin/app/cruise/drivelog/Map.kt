@@ -91,6 +91,7 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 
 /** Used only if Cruise's own style cannot be read. Both must be MapLibre styles. */
@@ -149,6 +150,8 @@ fun CruiseMap(
     trail: Here? = null,
     /** Opens on the whole world and flies down to [here], the first time in each launch of the app. */
     intro: Boolean = false,
+    /** Told when the map has drawn [route] and settled: what shows is the finished map. */
+    onReady: () -> Unit = {},
 ) {
     val palette = C
     val density = LocalDensity.current
@@ -171,7 +174,17 @@ fun CruiseMap(
     val json by produceState(Route.EMPTY, drawn, colors) {
         value = withContext(Dispatchers.Default) { Route.geoJson(drawn, colors) }
     }
-    LaunchedEffect(style, json) { style?.put("route", json) }
+    val ready by rememberUpdatedState(onReady)
+    LaunchedEffect(style, json) {
+        val s = style ?: return@LaunchedEffect
+        s.put("route", json)
+        // The route is still being turned into map data: it is not drawn yet.
+        if (json == Route.EMPTY && route.count { it.used } > 1) return@LaunchedEffect
+        // Idle: its pictures loaded, the route drawn and the camera still.
+        val idle = MapView.OnDidBecomeIdleListener { ready() }
+        view.addOnDidBecomeIdleListener(idle)
+        try { awaitCancellation() } finally { view.removeOnDidBecomeIdleListener(idle) }
+    }
     val faintJson by produceState(Route.EMPTY, faint) {
         value = withContext(Dispatchers.Default) { Route.geoJson(faint, RouteColors(0, 0, 0), 400) }
     }
@@ -209,7 +222,7 @@ fun CruiseMap(
         val a = last ?: return@LaunchedEffect s.put("tail", Route.EMPTY)
         // Shorter than a metre is not worth drawing, and a line of no length upset the emulator's renderer.
         if (TrackFilter.distanceM(a.lat, a.lon, trail.lat, trail.lon) < 1.0) return@LaunchedEffect s.put("tail", Route.EMPTY)
-        s.put("tail", Route.line(a.lat, a.lon, trail.lat, trail.lon, Route.hex(Route.color((a.speedMps ?: 0f) * 3.6, colors))))
+        s.put("tail", Route.line(a.lat, a.lon, trail.lat, trail.lon, Route.hex(Route.shade(endSpeed(route), colors))))
     }
 
     // The tail: from the reading before last to where the arrow is now, in step with its glide.
@@ -219,7 +232,7 @@ fun CruiseMap(
         val a = route.getOrNull(route.size - 2)
         val b = last
         if (!growing || a == null || b == null || a.segment != b.segment) return@LaunchedEffect s.put("tail", Route.EMPTY)
-        val color = Route.hex(Route.color((b.speedMps ?: 0f) * 3.6, colors))
+        val color = Route.hex(Route.shade(endSpeed(route), colors))
         // Shorter than a metre is not worth drawing.
         val metres = TrackFilter.distanceM(a.lat, a.lon, b.lat, b.lon)
         if (metres < 1.0) return@LaunchedEffect s.put("tail", Route.EMPTY)
@@ -521,6 +534,10 @@ fun MapOffline(modifier: Modifier = Modifier, onHeight: (Int) -> Unit = {}) {
     }
 }
 
+/** The smoothed speed at the end of [route], so a line drawn on from there matches its colour. */
+private fun endSpeed(route: List<TrackPoint>): Float? =
+    Route.smoothed(route.takeLast(64)).lastOrNull()?.speedMps
+
 /** OpenStreetMap's licence page, opened from the map credit in Settings. */
 
 /** Whether the phone has the internet, for the map's pictures. Rechecked every few seconds. */
@@ -705,7 +722,9 @@ private class Extra(val sources: List<String>, val below: List<JSONObject>, val 
     fun into(style: String): String {
         val json = JSONObject(style)
         val all = json.getJSONObject("sources")
-        sources.forEach { all.put(it, JSONObject().put("type", "geojson").put("data", JSONObject(Route.EMPTY))) }
+        // Unsimplified: a route is many short lines, one per colour, and the default tolerance drops
+        // the shortest of them when the map is zoomed out, leaving the route dotted.
+        sources.forEach { all.put(it, JSONObject().put("type", "geojson").put("data", JSONObject(Route.EMPTY)).put("tolerance", 0)) }
         val old = json.getJSONArray("layers")
         val layers = JSONArray()
         var placed = false
@@ -779,7 +798,7 @@ private fun addImages(style: Style, context: Context) {
 private const val FIRST_LABEL = "water-name"
 
 private fun addLayers(style: Style, p: Palette, context: Context) {
-    listOf("faint", "route", "tail", "start", "end", "car", "pin").forEach { style.addSource(GeoJsonSource(it, Route.EMPTY)) }
+    listOf("faint", "route", "tail", "start", "end", "car", "pin").forEach { style.addSource(GeoJsonSource(it, Route.EMPTY, GeoJsonOptions().withTolerance(0f))) }
     style.addImage("arrow", drawable(context, R.drawable.loc_arrow, R.drawable.loc_disc))
     style.addImage("pin", drawable(context, R.drawable.ic_map_pin, null))
     val round = arrayOf(

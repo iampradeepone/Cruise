@@ -238,7 +238,7 @@ private fun PasswordSheet(changing: Boolean, onDismiss: () -> Unit, onSaved: () 
                 stringResource(R.string.backup_password), first, secret = true, max = 64, focus = true,
                 error = if (tried && strength == 0) androidx.compose.ui.res.pluralStringResource(R.plurals.password_short, Vault.MIN_LENGTH, Vault.MIN_LENGTH) else null,
             ) { first = it }
-            if (first.isNotEmpty()) Strength(strength)
+            if (first.isNotEmpty()) Strength(strength, common = Vault.guessable(first))
         }
         Field(
             stringResource(R.string.password_again), again, secret = true, max = 64,
@@ -261,7 +261,7 @@ private fun PasswordSheet(changing: Boolean, onDismiss: () -> Unit, onSaved: () 
 
 /** Four bars, filled as far as the password is strong, and a word for it. */
 @Composable
-private fun Strength(level: Int) {
+private fun Strength(level: Int, common: Boolean = false) {
     val color = when (level) {
         0, 1 -> C.warn
         2 -> Highway
@@ -274,7 +274,7 @@ private fun Strength(level: Int) {
         stringResource(
             when (level) {
                 0 -> R.string.password_too_short
-                1 -> R.string.password_weak
+                1 -> if (common) R.string.password_common else R.string.password_weak
                 2 -> R.string.password_fair
                 3 -> R.string.password_good
                 else -> R.string.password_strong

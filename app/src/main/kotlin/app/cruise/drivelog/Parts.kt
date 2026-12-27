@@ -688,14 +688,18 @@ private fun Popup(onDismiss: () -> Unit, bottom: Boolean, content: @Composable B
 /** A short message at the bottom of the screen, perhaps with one action such as Undo. */
 class Message(val text: String, val action: String? = null, val onAction: (() -> Unit)? = null, val onGone: (() -> Unit)? = null)
 
-/** Shows one message at a time. A new one replaces the old, whose [Message.onGone] runs first. */
+/**
+ * Shows one message at a time. A new one replaces the old, whose [Message.onGone] runs first.
+ * Its timer runs in [scope], the app's, not in whatever screen said it: a sheet that closes as it
+ * speaks would otherwise take the timer with it and leave the message up for good.
+ */
 @Stable
-class Messages {
+class Messages(private val scope: kotlinx.coroutines.CoroutineScope) {
     var current by mutableStateOf<Message?>(null)
         private set
     private var timer: Job? = null
 
-    fun show(m: Message, scope: kotlinx.coroutines.CoroutineScope) {
+    fun show(m: Message) {
         current?.onGone?.invoke()
         current = m
         timer?.cancel()
@@ -724,14 +728,13 @@ class Messages {
     }
 }
 
-val LocalMessages = staticCompositionLocalOf { Messages() }
+val LocalMessages = staticCompositionLocalOf<Messages> { error("no Messages") }
 
 /** Shows a message from anywhere: `say("Saved")`. */
 @Composable
 fun rememberSay(): (String, String?, (() -> Unit)?, (() -> Unit)?) -> Unit {
     val messages = LocalMessages.current
-    val scope = rememberCoroutineScope()
-    return remember(messages) { { text, action, onAction, onGone -> messages.show(Message(text, action, onAction, onGone), scope) } }
+    return remember(messages) { { text, action, onAction, onGone -> messages.show(Message(text, action, onAction, onGone)) } }
 }
 
 @Composable

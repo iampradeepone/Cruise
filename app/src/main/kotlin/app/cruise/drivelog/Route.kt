@@ -13,6 +13,53 @@ object Route {
     fun color(kmh: Double, c: RouteColors): Int =
         if (kmh < 45) mix(c.slow, c.mid, (kmh - 15) / 30) else mix(c.mid, c.fast, (kmh - 45) / 20)
 
+    /**
+     * The colour a route is drawn in at [speedMps]: [color], in steps of [STEP_KMH], so neighbouring
+     * readings share a colour and the line changes colour in clean steps, not every few metres.
+     */
+    fun shade(speedMps: Float?, c: RouteColors): Int =
+        color(kotlin.math.round((speedMps ?: 0f) * 3.6 / STEP_KMH) * STEP_KMH, c)
+
+    /**
+     * The used readings, each with its speed averaged over the readings up to [SMOOTH_MS] either side
+     * in its stretch. GPS speed jumps about from second to second; coloured as it comes, a route
+     * would flicker between colours and look dotted.
+     */
+    fun smoothed(points: List<TrackPoint>): List<TrackPoint> {
+        val used = points.filter { it.used }
+        val out = ArrayList<TrackPoint>(used.size)
+        var from = 0
+        while (from < used.size) {
+            var to = from
+            while (to + 1 < used.size && used[to + 1].segment == used[from].segment) to++
+            // A window sliding over one stretch: [lo, hi) holds the readings near reading i.
+            var lo = from
+            var hi = from
+            var sum = 0.0
+            var count = 0
+            for (i in from..to) {
+                val t = used[i].timeMs
+                while (hi <= to && used[hi].timeMs <= t + SMOOTH_MS) {
+                    used[hi].speedMps?.let { sum += it; count++ }
+                    hi++
+                }
+                while (used[lo].timeMs < t - SMOOTH_MS) {
+                    used[lo].speedMps?.let { sum -= it; count-- }
+                    lo++
+                }
+                out += used[i].copy(speedMps = if (count > 0) (sum / count).toFloat() else used[i].speedMps)
+            }
+            from = to + 1
+        }
+        return out
+    }
+
+    /** How far either side a reading's speed is averaged, for its colour. */
+    const val SMOOTH_MS = 10_000L
+
+    /** The colour steps, in km/h. */
+    const val STEP_KMH = 5.0
+
     private fun mix(a: Int, b: Int, part: Double): Int {
         val t = part.coerceIn(0.0, 1.0)
         fun one(shift: Int): Int {
@@ -34,9 +81,9 @@ object Route {
         }
     }
 
-    /** The route as map data: short lines, each with its own colour. */
+    /** The route as map data: lines, each in one colour, joined end to end within a stretch. */
     fun geoJson(points: List<TrackPoint>, colors: RouteColors, max: Int = 900): String {
-        val p = thin(points, max)
+        val p = thin(smoothed(points), max)
         if (p.size < 2) return EMPTY
         val out = StringBuilder("{\"type\":\"FeatureCollection\",\"features\":[")
         var first = true
@@ -46,11 +93,11 @@ object Route {
                 i++
                 continue
             }
-            val color = color((p[i + 1].speedMps ?: 0f) * 3.6, colors)
+            val color = shade(p[i + 1].speedMps, colors)
             // neighbours with the same colour share one line
             var end = i + 1
             while (end < p.lastIndex && p[end + 1].segment == p[i].segment &&
-                color((p[end + 1].speedMps ?: 0f) * 3.6, colors) == color
+                shade(p[end + 1].speedMps, colors) == color
             ) end++
             // Readings at the same spot would make a line of no length, which some phones' map
             // renderers cannot draw, so repeats are left out and lines with one point skipped.
